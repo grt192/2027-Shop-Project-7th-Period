@@ -46,18 +46,12 @@ public final class Constants {
       public static final int K_END_EFFECTOR = 3; 
       public static final double RPS_TOLERANCE = 1;
 
-      public static final double MAX_RPS = 1;
-
-      public static final double KP = 1;
-      public static final double KI = 1;
-      public static final double KD = 1;
-      public static final double KS = 1;
-      public static final double KV = 1;
+      public static final double MAX_VOLTAGE = 1;
 
   }
   public static class PresetConstants {
-    public static final double END_EFFECTOR_OUTTAKE_SPEED = 1;
-    public static final double END_EFFECTOR_INTAKE_SPEED = 1;
+    public static final double END_EFFECTOR_OUTTAKE_VOLTAGE = 1;
+    public static final double END_EFFECTOR_INTAKE_VOLTAGE = 1;
     
     /** carrying ball */
     public static final double SHOULDER_CARRY_ANGLE = 1;

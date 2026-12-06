@@ -1,0 +1,67 @@
+package frc.robot.mechanisms;
+
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.controls.VoltageOut;
+
+import frc.robot.Constants;
+
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Mechanism;
+
+
+public class EndEffectorMechanism implements Mechanism{
+
+    private final TalonFX mEndEffector = new TalonFX(Constants.EndEffectorConstants.K_END_EFFECTOR);
+    private final VoltageOut mVoltage = new VoltageOut(0);
+
+     public EndEffectorMechanism() {
+        /** configure motors*/
+        TalonFXConfiguration EndEffectorConfiguration = new TalonFXConfiguration();
+
+        /** apply configuation, set the brake (EF stops) as neutral (0V behavior) */
+        EndEffectorConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        mEndEffector.getConfigurator().apply(EndEffectorConfiguration);
+
+    }
+
+    /** function for stopping the motor, if needed */
+    public void stopEndEffector() {
+        mEndEffector.stopMotor();
+    }
+ 
+    public double getEndEffectorSpeed() {
+      return mEndEffector.getVelocity().getValueAsDouble();
+    }
+
+    public TalonFX returnEndEffector() {
+      return mEndEffector;
+    }
+
+    public void setEndEffectorVoltage (double targetVolts) {
+        double clampedVolts = Math.max(-Constants.EndEffectorConstants.MAX_VOLTAGE, Math.min(Constants.EndEffectorConstants.MAX_VOLTAGE, targetVolts));
+        mEndEffector.setControl(mVoltage.withOutput(clampedVolts));
+    }
+  
+    /** sets negative velocity for outtake, so that motor reverse direction and spins outwards */
+    /** CHECK IF NEED TO SWITCH */
+
+    public void setIntakeVelocity() {
+        setEndEffectorVoltage(Math.abs(Constants.PresetConstants.END_EFFECTOR_INTAKE_VOLTAGE));
+    }
+
+    public void setOuttakeVelocity() {
+        setEndEffectorVoltage(-Math.abs(Constants.PresetConstants.END_EFFECTOR_OUTTAKE_VOLTAGE));
+    }
+
+    /** all intake, outtake, and carry commands */
+    public Command intakeBall() {
+      return runEnd(this::setIntakeVelocity, this::stopEndEffector);
+    }
+
+    public Command outtakeBall() {
+      return runEnd(this::setOuttakeVelocity, this::stopEndEffector);
+    }
+}
+    

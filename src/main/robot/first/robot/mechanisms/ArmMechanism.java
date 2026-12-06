@@ -1,4 +1,4 @@
-package first.robot.mechanisms;
+package frc.robot.mechanisms;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -11,13 +11,13 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Mechanism;
 import frc.robot.Constants;
 
-public class ArmSubsystem implements Mechanism {
+public class ArmMechanism implements Mechanism {
     private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM);
     
     private double targetAngle = 0;
     private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
 
-    public ArmSubsystem() {
+    public ArmMechanism() {
         
         TalonFXConfiguration ArmConfiguration = new TalonFXConfiguration();
         ArmConfiguration.Feedback.SensorToMechanismRatio = Constants.ArmPivotConstants.GEAR_RATIO;
