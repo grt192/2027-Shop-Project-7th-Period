@@ -8,10 +8,10 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.framework.OpModeRobot;
 import first.robot.constants.DriverConstants;
-import first.robot.mechanisms.ExampleMechanism;
+import first.robot.mechanisms.ArmMechanism;
 
 public class Robot extends OpModeRobot {
-  final ExampleMechanism exampleMechanism = new ExampleMechanism();
+  final ArmMechanism exampleMechanism = new ArmMechanism();
   final CommandGamepad exampleController =
       new CommandGamepad(DriverConstants.DRIVER_CONTROLLER_PORT);
 
