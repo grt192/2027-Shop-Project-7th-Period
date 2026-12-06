@@ -1,5 +1,6 @@
 package frc.robot.mechanisms;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -7,15 +8,15 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.controls.PositionVoltage;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Mechanism;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
 
 import frc.robot.Constants;
 
 /** OH MY DAYS DO NOT FORGET THAT EVERYTHING IS IN RADIANS!! */
 
-public class ShoulderMechanism implements Mechanism{
-    private final TalonFX mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER);
+public class ShoulderMechanism implements Mechanism {
+    private final TalonFX mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER,new CANBus());
     
     private double targetAngle = 0;
     private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
@@ -42,7 +43,7 @@ public class ShoulderMechanism implements Mechanism{
         mShoulderPivot.getConfigurator().apply(ShoulderConfiguration);
 
         double initialPositionRot = mShoulderPivot.getPosition().getValueAsDouble();
-        mShoulderPivot.setControl(mrequest.withPosition(initialPositionRad));
+        mShoulderPivot.setControl(mrequest.withPosition(initialPositionRot));
 }
 
 
@@ -73,7 +74,8 @@ public boolean atTargetAngle(double targetDegrees) {
 }
 
 public Command setShoulderAngle(double targetDegrees) {
-        return runOnce(() -> setShoulderTargetAngleRot(targetDegrees));
+         return run(coroutine -> setShoulderTargetAngleRot(targetDegrees))
+        .named("Set Shoulder Angle");
     }
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/
@@ -93,7 +95,7 @@ public Command carryBall() {
     return setShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE);
 }
 
-@Override
+
 public void periodic() {
 }
 }

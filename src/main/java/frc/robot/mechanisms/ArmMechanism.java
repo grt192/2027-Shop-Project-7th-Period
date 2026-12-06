@@ -1,5 +1,6 @@
 package frc.robot.mechanisms;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -7,14 +8,14 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.controls.PositionVoltage;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Mechanism;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+
 import frc.robot.Constants;
 
 public class ArmMechanism implements Mechanism {
-    private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM);
+    private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM,new CANBus());
     
-    private double targetAngle = 0;
     private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
 
     public ArmMechanism() {
@@ -70,8 +71,8 @@ public boolean atTargetAngle(double targetDegrees) {
 }
 
 public Command setArmAngle(double targetDegrees) {
-        return runOnce(() -> setArmTargetAngleRot(targetDegrees));
-    }
+         return run(coroutine -> setArmTargetAngleRot(targetDegrees))
+        .named("Set Arm Angle");}
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/
 public Command intakeBall() {
@@ -90,7 +91,6 @@ public Command carryBall() {
     return setArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE);
 }
 
-@Override
 public void periodic() {
 }
 }
