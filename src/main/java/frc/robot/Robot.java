@@ -11,13 +11,12 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.framework.OpModeRobot;
 
 import org.wpilib.command3.button.CommandXboxController;
+
+import frc.robot.commands.intake;
 import frc.robot.mechanisms.ArmMechanism;
 import frc.robot.mechanisms.ShoulderMechanism;
 import frc.robot.mechanisms.EndEffectorMechanism;
-import frc.robot.commands.outtakeLower;
-import frc.robot.commands.outtakeUpper;
-import frc.robot.commands.intake;
-import frc.robot.commands.carry;
+
 
 public class Robot extends OpModeRobot {
   private final CommandXboxController driverController =
