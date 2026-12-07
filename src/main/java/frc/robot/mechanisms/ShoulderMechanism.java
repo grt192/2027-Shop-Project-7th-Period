@@ -13,17 +13,23 @@ import org.wpilib.command3.Mechanism;
 
 import frc.robot.Constants;
 
+/** can can can coder! */
+import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.configs.CANcoderConfiguration;
+import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
+
 /** OH MY DAYS DO NOT FORGET THAT EVERYTHING IS IN RADIANS!! */
 
 public class ShoulderMechanism implements Mechanism {
     private final TalonFX mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER,new CANBus());
-    
-    private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
+    private final CANcoder mShoulderEncoder = new CANcoder(Constants.ShoulderPivotConstants.CANCODER_ID, new CANBus());
+
+    private final PositionVoltage mRequest = new PositionVoltage(0).withSlot(0);
 
     public ShoulderMechanism() {
         
         TalonFXConfiguration ShoulderConfiguration = new TalonFXConfiguration();
-        ShoulderConfiguration.Feedback.SensorToMechanismRatio = Constants.ShoulderPivotConstants.GEAR_RATIO;
+        
         /** the pivot needs brake -> when stopped, will stay in place rather than fall down */
         ShoulderConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
@@ -37,12 +43,24 @@ public class ShoulderMechanism implements Mechanism {
         ShoulderConfiguration.Slot0.kG = Constants.ShoulderPivotConstants.KG;
         ShoulderConfiguration.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
 
+        /** cancoder configurin'*/
 
+        CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
+        /** offset of shoulder and encoder is 0 because the encoder is mounted directly on */ 
+        encoderConfig.MagnetSensor.MagnetOffset = 0.0; 
+        mShoulderEncoder.getConfigurator().apply(encoderConfig);
+
+        /** connect cancoder to the shoulder talonfx */
+        ShoulderConfiguration.Feedback.FeedbackRemoteSensorID = mShoulderEncoder.getDeviceID();
+        ShoulderConfiguration.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
+        
+        /** since the sensor is mounted directly on pivot, one rotation of shoulder = one encoder rotation */
+        ShoulderConfiguration.Feedback.SensorToMechanismRatio = 1.0; 
+        ShoulderConfiguration.Feedback.RotorToSensorRatio = Constants.ShoulderPivotConstants.GEAR_RATIO;
+      
         /** apply configuration settings */
         mShoulderPivot.getConfigurator().apply(ShoulderConfiguration);
 
-        double initialPositionRot = mShoulderPivot.getPosition().getValueAsDouble();
-        mShoulderPivot.setControl(mrequest.withPosition(initialPositionRot));
 }
 
 
@@ -55,7 +73,7 @@ public void setShoulderTargetAngleRot(double targetDegrees) {
     Math.min(Constants.ShoulderPivotConstants.MAX_ANGLE, targetDegrees));
     /** convert degrees to motor rotations */
     double targetRot = targetDegClamped / 360.0;
-    mShoulderPivot.setControl(mrequest.withPosition(targetRot));
+    mShoulderPivot.setControl(mRequest.withPosition(targetRot));
   }
 
 public double getShoulderAngleRot() {
@@ -75,7 +93,6 @@ public boolean atTargetAngle(double targetDegrees) {
 public Command setShoulderAngle(double targetDegrees) {
          return run(coroutine -> {setShoulderTargetAngleRot(targetDegrees); while (!atTargetAngle(targetDegrees)) {
             coroutine.park();} }).named("Set Shoulder Angle");}
-    }
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/
 public Command intakeBall() {

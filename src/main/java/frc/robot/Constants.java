@@ -11,6 +11,7 @@ public final class Constants {
   public static class ShoulderPivotConstants {
 
       public static final int K_SHOULDER = 3;
+      public static final int CANCODER_ID = 4;
       public static final double ANGLE_TOLERANCE = 1;
 
       public static final double KP = 1;
