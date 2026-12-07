@@ -1,23 +1,19 @@
 package frc.robot;
 
-import org.wpilib.opmode.Autonomous;
-import org.wpilib.opmode.OpMode;
-
-import org.wpilib.command3.Scheduler;
-import org.wpilib.framework.OpModeRobot;
-
 import org.wpilib.command3.button.CommandXboxController;
-import frc.robot.mechanisms.ArmMechanism;
-import frc.robot.mechanisms.ShoulderMechanism;
-import frc.robot.mechanisms.EndEffectorMechanism;
+import frc.robot.Superstructure;
 
 public class DefaultTeleOp {
-public static void bindControls(CommandXboxController driverController, ShoulderMechanism shoulder, 
-ArmMechanism arm, EndEffectorMechanism endEffector) {
-    driverController.a().onTrue(carry.create(shoulder, arm, endEffector));
-    driverController.x().onTrue(outtakeLower.create(shoulder, arm, endEffector));
-        
-    driverController.rightBumper().whileTrue(endEffector.intakeBall());
+    public static void bindControls(
+            CommandXboxController driverController,
+            Superstructure superstructure) {
+
+        driverController.b().onTrue(superstructure.carry());
+        driverController.a().whileTrue(superstructure.outtakeLower());
+        driverController.y().whileTrue(superstructure.outtakeUpper());
+        driverController.x().whileTrue(superstructure.intake());
+
+        /** in case we need to start spinning the wheels while carrying? maybe remove */
+        driverController.rightBumper().whileTrue(superstructure.intake());
     }
-    
 }
