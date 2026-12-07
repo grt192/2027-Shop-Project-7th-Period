@@ -1,7 +1,6 @@
 package frc.robot;
 
 import org.wpilib.command3.button.CommandXboxController;
-import frc.robot.Superstructure;
 
 public class DefaultTeleOp {
     public static void bindControls(
