@@ -25,10 +25,13 @@ public class ShoulderMechanism implements Mechanism {
     private final CANcoder mShoulderEncoder = new CANcoder(Constants.ShoulderPivotConstants.CANCODER_ID, new CANBus());
 
     private final PositionVoltage mRequest = new PositionVoltage(0).withSlot(0);
-
+    
+    private double targetPositionRot = 0.0;
+    private final double targetTolerance = Constants.ShoulderPivotConstants.ANGLE_TOLERANCE_ROT; 
     public ShoulderMechanism() {
         
         TalonFXConfiguration ShoulderConfiguration = new TalonFXConfiguration();
+        
         
         /** the pivot needs brake -> when stopped, will stay in place rather than fall down */
         ShoulderConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
@@ -67,14 +70,11 @@ public class ShoulderMechanism implements Mechanism {
  /** set the target angle, make sure its within limits so it's within bounds of max/min angle
   * if outside of bounds, it'll just set at max or min depending on how off target is*/
 
-public void setShoulderTargetAngleRot(double targetDegrees) {
-    /** get target degrees, clamp within voltage limits */
-    double targetDegClamped = Math.max(Constants.ShoulderPivotConstants.MIN_ANGLE,
-    Math.min(Constants.ShoulderPivotConstants.MAX_ANGLE, targetDegrees));
-    /** convert degrees to motor rotations */
-    double targetRot = targetDegClamped / 360.0;
-    mShoulderPivot.setControl(mRequest.withPosition(targetRot));
-  }
+private void setShoulderTargetAngleRot(double targetAngle) {
+        targetPositionRot = Math.max(Constants.ShoulderPivotConstants.MIN_ANGLE,
+        Math.min(targetAngle, Constants.ShoulderPivotConstants.MAX_ANGLE));
+        mShoulderPivot.setControl(mRequest.withPosition(targetPositionRot));
+    }
 
 public double getShoulderAngleRot() {
         return mShoulderPivot.getPosition().getValueAsDouble();
@@ -83,12 +83,10 @@ public double getShoulderAngleRot() {
 public TalonFX returnShoulder()
     {return mShoulderPivot;}
 
-public boolean atTargetAngle(double targetDegrees) {
-        double currentRot = getShoulderAngleRot();
-        double targetRot = targetDegrees / 360.0;
-        double toleranceRot = Constants.ShoulderPivotConstants.ANGLE_TOLERANCE / 360.0;
-        return Math.abs(currentRot - targetRot) < toleranceRot;
-}
+public boolean atTargetAngle() {
+        double currentPosition = mShoulderPivot.getPosition().getValueAsDouble();
+        return Math.abs(currentPosition - targetPositionRot) < targetTolerance;
+    }
 
 public Command holdShoulderAngle(double targetAngle) {
         return run(coroutine -> {setShoulderTargetAngleRot(targetAngle);

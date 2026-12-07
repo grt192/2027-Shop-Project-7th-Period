@@ -17,7 +17,10 @@ public class ArmMechanism implements Mechanism {
     private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM,new CANBus());
     
     private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
-
+    
+    private double targetPositionRot = 0.0;
+    private final double targetTolerance = Constants.ArmPivotConstants.ANGLE_TOLERANCE_ROT; 
+    
     public ArmMechanism() {
         
         TalonFXConfiguration ArmConfiguration = new TalonFXConfiguration();
@@ -47,27 +50,23 @@ public class ArmMechanism implements Mechanism {
  /** set the target angle, make sure its within limits so it's within bounds of max/min angle
   * if outside of bounds, it'll just set at max or min depending on how off target is*/
 
-public void setArmTargetAngleRot(double targetDegrees) {
-    /** get target degrees, clamp within voltage limits */
-    double targetDegClamped = Math.max(Constants.ArmPivotConstants.MIN_ANGLE,
-    Math.min(Constants.ArmPivotConstants.MAX_ANGLE, targetDegrees));
-    /** convert degrees to motor rotations */
-    double targetRot = targetDegClamped / 360.0;
-    mArmPivot.setControl(mrequest.withPosition(targetRot));
-  }
+private void setArmTargetAngleRot(double targetAngle) {
+        targetPositionRot = Math.max(Constants.ArmPivotConstants.MIN_ANGLE,
+        Math.min(targetAngle, Constants.ArmPivotConstants.MAX_ANGLE));
+        mArmPivot.setControl(mrequest.withPosition(targetPositionRot));
+}
 
 public double getArmAngleRot() {
         return mArmPivot.getPosition().getValueAsDouble();
 }
 
 public TalonFX returnArm()
-    {return mArmPivot;}
+    {return mArmPivot; 
+}
 
-public boolean atTargetAngle(double targetDegrees) {
-        double currentRot = getArmAngleRot();
-        double targetRot = targetDegrees / 360.0;
-        double toleranceRot = Constants.ArmPivotConstants.ANGLE_TOLERANCE / 360.0;
-        return Math.abs(currentRot - targetRot) < toleranceRot;
+public boolean atTargetAngle() {
+        double currentPosition = mArmPivot.getPosition().getValueAsDouble();
+        return Math.abs(currentPosition - targetPositionRot) < targetTolerance;
 }
 
 public Command holdArmAngle(double targetAngle) {
