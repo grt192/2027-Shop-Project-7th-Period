@@ -16,14 +16,14 @@ public class Superstructure implements Mechanism {
     public Command intake() {
         return run(coroutine -> {
             coroutine.awaitAll(shoulder.intakeBall(), arm.intakeBall(), endEffector.intakeBall());
-        }).named("Intake");
+        }).named("Superstructure.Intake");
     }
 
     /** move to the carry position, until interrupted. interrupting intake/outtake already stops the end effector */
     public Command carry() {
         return run(coroutine -> {
             coroutine.awaitAll(shoulder.carryBall(), arm.carryBall());
-        }).named("Carry");
+        }).named("Superstructure.Carry");
     }
 
     /** move to the low shelf, wait until both pivots get there, then spin the end effector out */
@@ -31,10 +31,10 @@ public class Superstructure implements Mechanism {
         return run(coroutine -> {
             coroutine.fork(shoulder.outtakeLowShelf(), arm.outtakeLowShelf());
             coroutine.waitUntil(() ->
-                shoulder.atTargetAngle(Constants.PresetConstants.SHOULDER_LOW_OUTTAKE_ANGLE)
-                && arm.atTargetAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE));
+                shoulder.atTargetAngle()
+                && arm.atTargetAngle());
             coroutine.await(endEffector.outtakeBall());
-        }).named("Outtake Lower");
+        }).named("Superstructure.OuttakeLower");
     }
 
     /** move to the high shelf, wait until both pivots get there, then spin the end effector out */
@@ -42,10 +42,17 @@ public class Superstructure implements Mechanism {
         return run(coroutine -> {
             coroutine.fork(shoulder.outtakeHighShelf(), arm.outtakeHighShelf());
             coroutine.waitUntil(() ->
-                shoulder.atTargetAngle(Constants.PresetConstants.SHOULDER_HIGH_OUTTAKE_ANGLE)
-                && arm.atTargetAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE));
+                shoulder.atTargetAngle()
+                && arm.atTargetAngle());
             coroutine.await(endEffector.outtakeBall());
-        }).named("Outtake Upper");
+        }).named("Superstructure.OuttakeUpper");
+    }
+
+    /** move to the carry position and spin the end effector in to keep the ball in, until interrupted */
+    public Command activeCarry() {
+        return run(coroutine -> {
+            coroutine.awaitAll(shoulder.carryBall(), arm.carryBall(), endEffector.intakeBall());
+        }).named("Superstructure.ActiveCarry");
     }
 
 }
