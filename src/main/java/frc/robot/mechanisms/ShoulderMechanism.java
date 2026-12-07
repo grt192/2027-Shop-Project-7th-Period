@@ -18,7 +18,6 @@ import frc.robot.Constants;
 public class ShoulderMechanism implements Mechanism {
     private final TalonFX mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER,new CANBus());
     
-    private double targetAngle = 0;
     private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
 
     public ShoulderMechanism() {

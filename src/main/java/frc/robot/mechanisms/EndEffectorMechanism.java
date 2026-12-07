@@ -11,9 +11,6 @@ import frc.robot.Constants;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 
-import frc.robot.Constants;
-
-
 public class EndEffectorMechanism implements Mechanism{
 
     private final TalonFX mEndEffector = new TalonFX(Constants.EndEffectorConstants.K_END_EFFECTOR,new CANBus());
@@ -58,7 +55,7 @@ public class EndEffectorMechanism implements Mechanism{
         setEndEffectorVoltage(-Math.abs(Constants.PresetConstants.END_EFFECTOR_OUTTAKE_VOLTAGE));
     }
 
-    /** all intake, outtake, and carry commands */
+    /**  intake, outtake commands */
     public Command intakeBall() {
         return runRepeatedly(this::setIntakeVelocity).whenExited(this::stopEndEffector).named("Intake Ball");
     }
