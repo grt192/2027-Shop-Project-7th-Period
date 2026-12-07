@@ -11,12 +11,12 @@ import org.wpilib.command3.button.CommandXboxController;
 
 
 public class Robot extends OpModeRobot {
-  private final CommandXboxController driverController =
+  public final CommandXboxController driverController =
       new CommandXboxController(Constants.OperatorConstants.K_DRIVER_CONTROLLER_PORT);
-  private final Superstructure m_superstructure = new Superstructure();
+  public final Superstructure superstructure = new Superstructure();
   
     public Robot() {
-        DefaultTeleOp.bindControls(driverController, m_superstructure);
+        DefaultTeleOp.bindControls(driverController, superstructure);
     }
 
     @Override

@@ -1,18 +1,17 @@
 package frc.robot;
 
-import org.wpilib.command3.button.CommandXboxController;
+import org.wpilib.opmode.*;
 
-public class DefaultTeleOp {
-    public static void bindControls(
-            CommandXboxController driverController,
-            Superstructure superstructure) {
+@Teleop
+public class DefaultTeleOp implements OpMode {
+    public static void bindControls(Robot robot) {
 
-        driverController.b().onTrue(superstructure.carry());
-        driverController.a().whileTrue(superstructure.outtakeLower());
-        driverController.y().whileTrue(superstructure.outtakeUpper());
-        driverController.x().whileTrue(superstructure.intake());
+        robot.driverController.b().onTrue(robot.superstructure.carry());
+        robot.driverController.a().whileTrue(robot.superstructure.outtakeLower());
+        robot.driverController.y().whileTrue(robot.superstructure.outtakeUpper());
+        robot.driverController.x().whileTrue(robot.superstructure.intake());
 
         /** in case we need to start spinning the wheels while carrying? maybe remove */
-        driverController.rightBumper().whileTrue(superstructure.intake());
+        robot.driverController.rightBumper().whileTrue(robot.superstructure.intake());
     }
 }

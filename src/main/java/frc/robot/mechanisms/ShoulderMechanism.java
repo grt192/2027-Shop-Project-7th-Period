@@ -18,7 +18,6 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import org.wpilib.util.Alert;
-import org.wpilib.util.Alert.Level;
 
 public class ShoulderMechanism implements Mechanism {
     private final TalonFX mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER,new CANBus());
@@ -64,7 +63,6 @@ public class ShoulderMechanism implements Mechanism {
             encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = discontinuityRot;
 }
         /** offset of shoulder and encoder is 0 because the encoder is mounted directly on */ 
-        encoderConfig.MagnetSensor.MagnetOffset = 0.0; 
         mShoulderEncoder.getConfigurator().apply(encoderConfig);
 
         /** connect cancoder to the shoulder talonfx */
