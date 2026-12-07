@@ -10,6 +10,6 @@ public class carry {
     public static Command create(ShoulderMechanism shoulder, ArmMechanism arm, EndEffectorMechanism endEffector) {
         return Command.parallel(shoulder.setShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE), 
         arm.setArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE),
-        endEffector.stopEndEffector()).named("Carry");
+        endEffector.carryBall()).named("Carry");
     }
 }

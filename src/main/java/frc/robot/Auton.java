@@ -7,6 +7,15 @@ package frc.robot;
 import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.OpMode;
 
+import org.wpilibj.command.button.CommandXboxController;
+import frc.robot.mechanisms.ArmMechanism;
+import frc.robot.mechanisms.ShoulderMechanism;
+import frc.robot.mechanisms.EndEffectorMechanism;
+import frc.robot.commands.outtakeLower;
+import frc.robot.commands.outtakeUpper;
+import frc.robot.commands.intake;
+
+
 @Autonomous
 public class Auton implements OpMode {
   public Auton(Robot robot) {

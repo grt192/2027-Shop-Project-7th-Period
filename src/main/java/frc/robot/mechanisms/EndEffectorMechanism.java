@@ -63,5 +63,9 @@ public class EndEffectorMechanism implements Mechanism{
     public Command outtakeBall() {
         return runRepeatedly(this::setOuttakeVelocity).whenExited(this::stopEndEffector).named("Outtake Ball");
     }
+
+    public Command carryBall() {
+        return runRepeatedly(this::stopEndEffector).named("Carry Ball");
+    }
 }
     
