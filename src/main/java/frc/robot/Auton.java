@@ -8,8 +8,7 @@ import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.OpMode;
 
 @Autonomous
-public class ExampleAuto implements OpMode {
-  public ExampleAuto(Robot robot) {
-    robot.exampleMechanism.exampleCondition.whileTrue(robot.exampleMechanism.exampleCommand());
+public class Auton implements OpMode {
+  public Auton(Robot robot) {
   }
 }

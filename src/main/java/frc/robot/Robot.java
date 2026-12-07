@@ -7,13 +7,12 @@ package frc.robot;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.framework.OpModeRobot;
-import first.robot.constants.DriverConstants;
-import first.robot.mechanisms.ArmMechanism;
+import frc.robot.Constants;
+import frc.robot.mechanisms.ArmMechanism;
 
 public class Robot extends OpModeRobot {
   final ArmMechanism exampleMechanism = new ArmMechanism();
-  final CommandGamepad exampleController =
-      new CommandGamepad(DriverConstants.DRIVER_CONTROLLER_PORT);
+ 
 
   public Robot() {}
 
