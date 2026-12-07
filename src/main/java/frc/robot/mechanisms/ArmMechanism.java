@@ -70,26 +70,26 @@ public boolean atTargetAngle(double targetDegrees) {
         return Math.abs(currentRot - targetRot) < toleranceRot;
 }
 
-public Command setArmAngle(double targetDegrees) {
-        return run(coroutine -> {
-        setArmTargetAngleRot(targetDegrees); while (!atTargetAngle(targetDegrees)) {
-            coroutine.park();} }).named("Set Arm Angle");}
+public Command holdArmAngle(double targetAngle) {
+        return run(coroutine -> {setArmTargetAngleRot(targetAngle);
+        coroutine.park(); }).named("Hold Angle");
+}
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/
 public Command intakeBall() {
-    return setArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE);
+    return holdArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE);
 }
 
 public Command outtakeHighShelf() {
-    return setArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE);
+    return holdArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE);
 }
 
 public Command outtakeLowShelf() {
-    return setArmAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE);
+    return holdArmAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE);
 }
 
 public Command carryBall() {
-    return setArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE);
+    return holdArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE);
 }
 
 public void periodic() {

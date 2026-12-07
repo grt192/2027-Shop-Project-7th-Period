@@ -90,25 +90,27 @@ public boolean atTargetAngle(double targetDegrees) {
         return Math.abs(currentRot - targetRot) < toleranceRot;
 }
 
-public Command setShoulderAngle(double targetDegrees) {
-         return run(coroutine -> {setShoulderTargetAngleRot(targetDegrees); while (!atTargetAngle(targetDegrees)) {
-            coroutine.park();} }).named("Set Shoulder Angle");}
+public Command holdShoulderAngle(double targetAngle) {
+        return run(coroutine -> {setShoulderTargetAngleRot(targetAngle);
+        coroutine.park(); }).named("Hold Angle");
+    }
+
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/
 public Command intakeBall() {
-    return setShoulderAngle(Constants.PresetConstants.SHOULDER_INTAKE_ANGLE);
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_INTAKE_ANGLE);
 }
 
 public Command outtakeHighShelf() {
-    return setShoulderAngle(Constants.PresetConstants.SHOULDER_HIGH_OUTTAKE_ANGLE);
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_HIGH_OUTTAKE_ANGLE);
 }
 
 public Command outtakeLowShelf() {
-    return setShoulderAngle(Constants.PresetConstants.SHOULDER_LOW_OUTTAKE_ANGLE);
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_LOW_OUTTAKE_ANGLE);
 }
 
 public Command carryBall() {
-    return setShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE);
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE);
 }
 
 
