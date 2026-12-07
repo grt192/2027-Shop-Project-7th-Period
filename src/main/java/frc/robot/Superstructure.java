@@ -12,29 +12,42 @@ public class Superstructure implements Mechanism {
     private final ArmMechanism arm = new ArmMechanism();
     private final EndEffectorMechanism endEffector = new EndEffectorMechanism();
 
-    public Command carry() {
-        return Command.parallel(shoulder.setShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE), 
-        arm.setArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE),
-        endEffector.carryBall()).named("Carry");
-    }
-
+   /** move to the intake position and spin the end effector in, until interrupted */
     public Command intake() {
-        return Command.parallel(shoulder.setShoulderAngle(Constants.PresetConstants.SHOULDER_INTAKE_ANGLE), 
-        arm.setArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE),
-        endEffector.intakeBall()).named("Intake");
+        return run(coroutine -> {
+            coroutine.awaitAll(shoulder.intakeBall(), arm.intakeBall(), endEffector.intakeBall());
+        }).named("Intake");
     }
 
-    public Command outtakeUpper() {
-        return Command.parallel(shoulder.setShoulderAngle(Constants.PresetConstants.SHOULDER_HIGH_OUTTAKE_ANGLE), 
-        arm.setArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE),
-        endEffector.outtakeBall()).named("Outtake Upper");
+    /** move to the carry position, until interrupted. interrupting intake/outtake already stops the end effector */
+    public Command carry() {
+        return run(coroutine -> {
+            coroutine.awaitAll(shoulder.carryBall(), arm.carryBall());
+        }).named("Carry");
     }
-    
+
+    /** move to the low shelf, wait until both pivots get there, then spin the end effector out */
     public Command outtakeLower() {
-        return Command.parallel(shoulder.setShoulderAngle(Constants.PresetConstants.SHOULDER_LOW_OUTTAKE_ANGLE), 
-        arm.setArmAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE),
-        endEffector.outtakeBall()).named("Outtake Lower");
+        return run(coroutine -> {
+            coroutine.fork(shoulder.outtakeLowShelf(), arm.outtakeLowShelf());
+            coroutine.waitUntil(() ->
+                shoulder.atTargetAngle(Constants.PresetConstants.SHOULDER_LOW_OUTTAKE_ANGLE)
+                && arm.atTargetAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE));
+            coroutine.await(endEffector.outtakeBall());
+        }).named("Outtake Lower");
     }
+
+    /** move to the high shelf, wait until both pivots get there, then spin the end effector out */
+    public Command outtakeUpper() {
+        return run(coroutine -> {
+            coroutine.fork(shoulder.outtakeHighShelf(), arm.outtakeHighShelf());
+            coroutine.waitUntil(() ->
+                shoulder.atTargetAngle(Constants.PresetConstants.SHOULDER_HIGH_OUTTAKE_ANGLE)
+                && arm.atTargetAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE));
+            coroutine.await(endEffector.outtakeBall());
+        }).named("Outtake Upper");
+    }
+
 }
 
 
