@@ -73,8 +73,8 @@ public boolean atTargetAngle(double targetDegrees) {
 }
 
 public Command setShoulderAngle(double targetDegrees) {
-         return run(coroutine -> setShoulderTargetAngleRot(targetDegrees))
-        .named("Set Shoulder Angle");
+         return run(coroutine -> {setShoulderTargetAngleRot(targetDegrees); while (!atTargetAngle(targetDegrees)) {
+            coroutine.park();} }).named("Set Shoulder Angle");}
     }
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/

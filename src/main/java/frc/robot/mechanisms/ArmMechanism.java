@@ -71,8 +71,9 @@ public boolean atTargetAngle(double targetDegrees) {
 }
 
 public Command setArmAngle(double targetDegrees) {
-         return run(coroutine -> setArmTargetAngleRot(targetDegrees))
-        .named("Set Arm Angle");}
+        return run(coroutine -> {
+        setArmTargetAngleRot(targetDegrees); while (!atTargetAngle(targetDegrees)) {
+            coroutine.park();} }).named("Set Arm Angle");}
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/
 public Command intakeBall() {
