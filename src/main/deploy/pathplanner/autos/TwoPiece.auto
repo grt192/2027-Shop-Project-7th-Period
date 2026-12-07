@@ -1,0 +1,55 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "StartToShelf"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "SimScoreUpper"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "ShelfToHPS"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "SimAcquireHPS"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "HPSToShelf"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "SimScoreUpper"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "ShelfToPark"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": null,
+  "choreoAuto": false
+}
