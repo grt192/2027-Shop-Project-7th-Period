@@ -19,6 +19,8 @@ import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import org.wpilib.util.Alert;
 
+import org.wpilib.command3.NeedsNameBuilderStage;
+
 public class ShoulderMechanism implements Mechanism {
     private final TalonFX mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER,new CANBus());
     private final CANcoder mShoulderEncoder = new CANcoder(Constants.ShoulderPivotConstants.CANCODER_ID, new CANBus());
@@ -100,27 +102,28 @@ public boolean atTargetAngle() {
         return Math.abs(currentPosition - targetPositionRot) < targetTolerance;
     }
 
-public Command holdShoulderAngle(double targetAngle) {
-        return run(coroutine -> {setShoulderTargetAngleRot(targetAngle);
-        coroutine.park(); }).named("Hold Angle");
-    }
+    /** replaces the holdshoulderangle to command without name, can make more specific*/
+private NeedsNameBuilderStage holdShoulderAngle(double targetAngle) {
+    return run(coroutine -> {setShoulderTargetAngleRot(targetAngle);
+        coroutine.park(); });
+}
 
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/
 public Command intakeBall() {
-    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_INTAKE_ANGLE);
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_INTAKE_ANGLE).named("Superstructure.Shoulder.IntakeBall");
 }
 
 public Command outtakeHighShelf() {
-    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_HIGH_OUTTAKE_ANGLE);
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_HIGH_OUTTAKE_ANGLE).named("Superstructure.Shoulder.OuttakeHigh");
 }
 
 public Command outtakeLowShelf() {
-    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_LOW_OUTTAKE_ANGLE);
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_LOW_OUTTAKE_ANGLE).named("Superstructure.Shoulder.OuttakeLow");
 }
 
 public Command carryBall() {
-    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE);
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE).named("Superstructure.Shoulder.Carry");
 }
 
 

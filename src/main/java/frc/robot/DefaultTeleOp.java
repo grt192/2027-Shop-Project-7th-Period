@@ -4,7 +4,7 @@ import org.wpilib.opmode.*;
 
 @Teleop
 public class DefaultTeleOp implements OpMode {
-    public static void bindControls(Robot robot) {
+    public DefaultTeleOp(Robot robot) {
 
         robot.driverController.b().onTrue(robot.superstructure.carry());
         robot.driverController.a().whileTrue(robot.superstructure.outtakeLower());

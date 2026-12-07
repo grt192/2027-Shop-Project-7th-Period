@@ -10,6 +10,7 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.NeedsNameBuilderStage;
 
 import frc.robot.Constants;
 
@@ -70,26 +71,26 @@ public boolean atTargetAngle() {
         return Math.abs(currentPosition - targetPositionRot) < targetTolerance;
 }
 
-public Command holdArmAngle(double targetAngle) {
-        return run(coroutine -> {setArmTargetAngleRot(targetAngle);
-        coroutine.park(); }).named("Hold Angle");
+private NeedsNameBuilderStage holdArmAngle(double targetAngle) {
+    return run(coroutine -> {setArmTargetAngleRot(targetAngle);
+        coroutine.park(); });
 }
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/
 public Command intakeBall() {
-    return holdArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE);
+    return holdArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE).named("Superstructure.Arm.IntakeBall");
 }
 
 public Command outtakeHighShelf() {
-    return holdArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE);
+    return holdArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeHigh");
 }
 
 public Command outtakeLowShelf() {
-    return holdArmAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE);
+    return holdArmAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeLow");
 }
 
 public Command carryBall() {
-    return holdArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE);
+    return holdArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE).named("Superstructure.Arm.Carry");
 }
 
 public void periodic() {

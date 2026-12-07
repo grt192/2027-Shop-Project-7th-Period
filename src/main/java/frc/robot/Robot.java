@@ -16,7 +16,7 @@ public class Robot extends OpModeRobot {
   public final Superstructure superstructure = new Superstructure();
   
     public Robot() {
-        DefaultTeleOp.bindControls(driverController, superstructure);
+        superstructure.setDefaultCommand(superstructure.carry());
     }
 
     @Override
