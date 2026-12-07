@@ -4,7 +4,7 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-
+import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.controls.PositionVoltage;
 
@@ -17,21 +17,24 @@ import frc.robot.Constants;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
-
-/** OH MY DAYS DO NOT FORGET THAT EVERYTHING IS IN RADIANS!! */
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 public class ShoulderMechanism implements Mechanism {
     private final TalonFX mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER,new CANBus());
     private final CANcoder mShoulderEncoder = new CANcoder(Constants.ShoulderPivotConstants.CANCODER_ID, new CANBus());
-
+    
     private final PositionVoltage mRequest = new PositionVoltage(0).withSlot(0);
     
     private double targetPositionRot = 0.0;
     private final double targetTolerance = Constants.ShoulderPivotConstants.ANGLE_TOLERANCE_ROT; 
+    
+    private final Alert cancoderConfigRefreshAlert = new Alert("shoulder-cancoder-refresh",
+    "failed to refresh shoulder CANcoder config", Alert.Level.HIGH);
+    
     public ShoulderMechanism() {
         
         TalonFXConfiguration ShoulderConfiguration = new TalonFXConfiguration();
-        
         
         /** the pivot needs brake -> when stopped, will stay in place rather than fall down */
         ShoulderConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
@@ -49,6 +52,17 @@ public class ShoulderMechanism implements Mechanism {
         /** cancoder configurin'*/
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
+        var refreshStatus = mShoulderEncoder.getConfigurator().refresh(encoderConfig); 
+        cancoderConfigRefreshAlert.set(!refreshStatus.isOK());
+
+        
+        if (refreshStatus.isOK()) {
+            double midRot = (Constants.ShoulderPivotConstants.MAX_ANGLE + Constants.ShoulderPivotConstants.MIN_ANGLE) / 2.0;
+            double discontinuityRot = ((midRot + 0.5) % 1.0 + 1.0) % 1.0;
+
+            encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
+            encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = discontinuityRot;
+}
         /** offset of shoulder and encoder is 0 because the encoder is mounted directly on */ 
         encoderConfig.MagnetSensor.MagnetOffset = 0.0; 
         mShoulderEncoder.getConfigurator().apply(encoderConfig);
