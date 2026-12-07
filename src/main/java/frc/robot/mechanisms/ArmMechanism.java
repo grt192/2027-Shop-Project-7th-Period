@@ -38,7 +38,6 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.Slot0.kG = Constants.ArmPivotConstants.KG;
         ArmConfiguration.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
 
-
         /** apply configuration settings */
         mArmPivot.getConfigurator().apply(ArmConfiguration);
 
@@ -51,6 +50,7 @@ public class ArmMechanism implements Mechanism {
   * if outside of bounds, it'll just set at max or min depending on how off target is*/
 
 private void setArmTargetAngleRot(double targetAngle) {
+    /** clamp voltage like before, but contiuously update same variable targetpositionrot */
         targetPositionRot = Math.max(Constants.ArmPivotConstants.MIN_ANGLE,
         Math.min(targetAngle, Constants.ArmPivotConstants.MAX_ANGLE));
         mArmPivot.setControl(mrequest.withPosition(targetPositionRot));
@@ -65,6 +65,7 @@ public TalonFX returnArm()
 }
 
 public boolean atTargetAngle() {
+    /** comapre the current angle with the target angle, continuously updated (prev reading of target) */
         double currentPosition = mArmPivot.getPosition().getValueAsDouble();
         return Math.abs(currentPosition - targetPositionRot) < targetTolerance;
 }
