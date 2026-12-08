@@ -56,7 +56,7 @@ public class ShoulderMechanism implements Mechanism {
         var refreshStatus = mShoulderEncoder.getConfigurator().refresh(encoderConfig); 
         cancoderConfigRefreshAlert.set(!refreshStatus.isOK());
 
-        
+        /** change configuration if the refresh is successful */
         if (refreshStatus.isOK()) {
             double midRot = (Constants.ShoulderPivotConstants.MAX_ANGLE + Constants.ShoulderPivotConstants.MIN_ANGLE) / 2.0;
             double discontinuityRot = ((midRot + 0.5) % 1.0 + 1.0) % 1.0;
@@ -79,7 +79,6 @@ public class ShoulderMechanism implements Mechanism {
         mShoulderPivot.getConfigurator().apply(ShoulderConfiguration);
 
 }
-
 
  /** set the target angle, make sure its within limits so it's within bounds of max/min angle
   * if outside of bounds, it'll just set at max or min depending on how off target is*/

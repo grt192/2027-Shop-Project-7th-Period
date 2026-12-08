@@ -1,6 +1,7 @@
 package frc.robot;
 
 import org.wpilib.command3.Mechanism;
+
 import org.wpilib.command3.Command;
 
 import frc.robot.mechanisms.ArmMechanism;
@@ -46,6 +47,28 @@ public class Superstructure implements Mechanism {
                 && arm.atTargetAngle());
             coroutine.await(endEffector.outtakeBall());
         }).named("Outtake Upper");
+    }
+
+    public Command alternatingSwing() {
+        return run(coroutine -> {
+            /** start out w using the high shelf for outtake, change this boolean to alternate */
+            boolean useHighShelf = true;
+
+            while (true) {
+                /** once the shoulder is at the intake position within tolerance */
+                coroutine.fork(shoulder.intakeBall()); coroutine.waitUntil(shoulder::atTargetAngle);
+              
+                /** flips the boolean for next run so it alternates sehlves each time */
+                boolean highRun = useHighShelf; useHighShelf = !useHighShelf;
+                
+                /** calls commands based on boolean state */
+                Command outtakeMove = highRun ? shoulder.outtakeHighShelf() : shoulder.outtakeLowShelf();
+
+                coroutine.fork(outtakeMove);
+                coroutine.waitUntil(shoulder::atTargetAngle);
+
+            }
+        }).named("Alternating Swing Auto");
     }
 
 }
