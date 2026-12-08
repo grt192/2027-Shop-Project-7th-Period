@@ -125,7 +125,4 @@ public Command carryBall() {
     return holdShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE).named("Superstructure.Shoulder.Carry");
 }
 
-
-public void periodic() {
-}
 }

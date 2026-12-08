@@ -57,15 +57,15 @@ public class EndEffectorMechanism implements Mechanism{
 
     /**  intake, outtake commands */
     public Command intakeBall() {
-        return runRepeatedly(this::setIntakeVelocity).whenExited(this::stopEndEffector).named("Intake Ball");
+        return runRepeatedly(this::setIntakeVelocity).whenExited(this::stopEndEffector).named("Superstructure.EndEffector.IntakeBall");
     }
 
     public Command outtakeBall() {
-        return runRepeatedly(this::setOuttakeVelocity).whenExited(this::stopEndEffector).named("Outtake Ball");
+        return runRepeatedly(this::setOuttakeVelocity).whenExited(this::stopEndEffector).named("Superstructure.EndEffector.OuttakeBall");
     }
 
     public Command carryBall() {
-        return runRepeatedly(this::stopEndEffector).named("Carry Ball");
+        return runRepeatedly(this::stopEndEffector).named("Superstructure.EndEffector.CarryBall");
     }
 }
     
