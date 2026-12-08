@@ -99,10 +99,8 @@ public class Robot extends LoggedOpModeRobot {
         drive.setPoseResetListener(pose -> vision.resetHeading(Timer.getTimestamp(), pose.getRotation()));
 
         superstructure.setDefaultCommand(superstructure.carry());
-        drive.setDefaultCommand(drive.joystickDrive(
-            () -> -driverController.getLeftY(),
-            () -> -driverController.getLeftX(),
-            () -> -driverController.getRightX()));
+        // stand still unless an opmode says otherwise (joystick drive is set in DefaultTeleOp)
+        drive.setDefaultCommand(drive.stopCommand());
     }
 
     private Vision createVision(VisionIO io1, VisionIO io2, VisionIO io3) {
