@@ -1,7 +1,6 @@
 package frc.robot;
 
-import org.wpilib.opmode.OpMode;
-import org.wpilib.opmode.Teleop;
+import org.wpilib.opmode.*;
 
 @Teleop
 public class DefaultTeleOp implements OpMode {

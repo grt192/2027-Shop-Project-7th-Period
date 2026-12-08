@@ -1,27 +1,35 @@
 package frc.robot.mechanisms;
 
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-
+import com.ctre.phoenix6.signals.SensorDirectionValue;
+import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.controls.PositionVoltage;
 
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.NeedsNameBuilderStage;
+import org.wpilib.util.Alert;
 
 import frc.robot.Constants;
 
 public class ArmMechanism implements Mechanism {
     private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM,new CANBus());
-    
+    private final CANcoder mArmEncoder = new CANcoder(Constants.ArmPivotConstants.CANCODER_ID, new CANBus());
+
     private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
     
     private double targetPositionRot = 0.0;
     private final double targetTolerance = Constants.ArmPivotConstants.ANGLE_TOLERANCE_ROT; 
     
+    private final Alert cancoderConfigRefreshAlert = new Alert("arm-cancoder-refresh",
+    "failed to refresh arm CANcoder config", Alert.Level.HIGH);
+
     public ArmMechanism() {
         
         TalonFXConfiguration ArmConfiguration = new TalonFXConfiguration();
@@ -39,11 +47,28 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.Slot0.kG = Constants.ArmPivotConstants.KG;
         ArmConfiguration.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
 
+        /** cancoder configurin' */
+
+        CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
+        var refreshStatus = mArmEncoder.getConfigurator().refresh(encoderConfig); 
+        cancoderConfigRefreshAlert.set(!refreshStatus.isOK());
+
+        if (refreshStatus.isOK()) {
+            double midRot = (Constants.ArmPivotConstants.MAX_ANGLE + Constants.ArmPivotConstants.MIN_ANGLE) / 2.0;
+            double discontinuityRot = ((midRot + 0.5) % 1.0 + 1.0) % 1.0;
+
+            encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
+            encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = discontinuityRot;
+
+        mArmEncoder.getConfigurator().apply(encoderConfig);
+}
+        ArmConfiguration.Feedback.FeedbackRemoteSensorID = mArmEncoder.getDeviceID();
+        ArmConfiguration.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
+        
+        ArmConfiguration.Feedback.SensorToMechanismRatio = 1.0; 
+        ArmConfiguration.Feedback.RotorToSensorRatio = Constants.ShoulderPivotConstants.GEAR_RATIO;
         /** apply configuration settings */
         mArmPivot.getConfigurator().apply(ArmConfiguration);
-
-        double initialPositionRot = mArmPivot.getPosition().getValueAsDouble();
-        mArmPivot.setControl(mrequest.withPosition(initialPositionRot));
 }
 
 
@@ -71,9 +96,8 @@ public boolean atTargetAngle() {
         return Math.abs(currentPosition - targetPositionRot) < targetTolerance;
 }
 
-/** unnamed: each preset below names it */
 private NeedsNameBuilderStage holdArmAngle(double targetAngle) {
-        return run(coroutine -> {setArmTargetAngleRot(targetAngle);
+    return run(coroutine -> {setArmTargetAngleRot(targetAngle);
         coroutine.park(); });
 }
 
@@ -83,15 +107,15 @@ public Command intakeBall() {
 }
 
 public Command outtakeHighShelf() {
-    return holdArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeHighShelf");
+    return holdArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeHigh");
 }
 
 public Command outtakeLowShelf() {
-    return holdArmAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeLowShelf");
+    return holdArmAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeLow");
 }
 
 public Command carryBall() {
-    return holdArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE).named("Superstructure.Arm.CarryBall");
+    return holdArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE).named("Superstructure.Arm.Carry");
 }
 
 public void periodic() {

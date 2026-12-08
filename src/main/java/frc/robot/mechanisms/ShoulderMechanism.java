@@ -10,7 +10,6 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
-import org.wpilib.command3.NeedsNameBuilderStage;
 
 import frc.robot.Constants;
 
@@ -19,6 +18,8 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import org.wpilib.util.Alert;
+
+import org.wpilib.command3.NeedsNameBuilderStage;
 
 public class ShoulderMechanism implements Mechanism {
     private final TalonFX mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER,new CANBus());
@@ -55,16 +56,17 @@ public class ShoulderMechanism implements Mechanism {
         var refreshStatus = mShoulderEncoder.getConfigurator().refresh(encoderConfig); 
         cancoderConfigRefreshAlert.set(!refreshStatus.isOK());
 
-        
+        /** change configuration if the refresh is successful */
         if (refreshStatus.isOK()) {
             double midRot = (Constants.ShoulderPivotConstants.MAX_ANGLE + Constants.ShoulderPivotConstants.MIN_ANGLE) / 2.0;
             double discontinuityRot = ((midRot + 0.5) % 1.0 + 1.0) % 1.0;
 
             encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
             encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = discontinuityRot;
+
+        /** offset of shoulder and encoder is 0 because the encoder is mounted directly on */ 
         mShoulderEncoder.getConfigurator().apply(encoderConfig);
 }
-
         /** connect cancoder to the shoulder talonfx */
         ShoulderConfiguration.Feedback.FeedbackRemoteSensorID = mShoulderEncoder.getDeviceID();
         ShoulderConfiguration.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
@@ -77,7 +79,6 @@ public class ShoulderMechanism implements Mechanism {
         mShoulderPivot.getConfigurator().apply(ShoulderConfiguration);
 
 }
-
 
  /** set the target angle, make sure its within limits so it's within bounds of max/min angle
   * if outside of bounds, it'll just set at max or min depending on how off target is*/
@@ -100,10 +101,11 @@ public boolean atTargetAngle() {
         return Math.abs(currentPosition - targetPositionRot) < targetTolerance;
     }
 
+    /** replaces the holdshoulderangle to command without name, can make more specific*/
 private NeedsNameBuilderStage holdShoulderAngle(double targetAngle) {
-        return run(coroutine -> {setShoulderTargetAngleRot(targetAngle);
+    return run(coroutine -> {setShoulderTargetAngleRot(targetAngle);
         coroutine.park(); });
-    }
+}
 
 
 /** COMMAND FACTORIES! all intake, outtake, and carry commands*/
@@ -112,15 +114,15 @@ public Command intakeBall() {
 }
 
 public Command outtakeHighShelf() {
-    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_HIGH_OUTTAKE_ANGLE).named("Superstructure.Shoulder.OuttakeHighShelf");
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_HIGH_OUTTAKE_ANGLE).named("Superstructure.Shoulder.OuttakeHigh");
 }
 
 public Command outtakeLowShelf() {
-    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_LOW_OUTTAKE_ANGLE).named("Superstructure.Shoulder.OuttakeLowShelf");
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_LOW_OUTTAKE_ANGLE).named("Superstructure.Shoulder.OuttakeLow");
 }
 
 public Command carryBall() {
-    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE).named("Superstructure.Shoulder.CarryBall");
+    return holdShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE).named("Superstructure.Shoulder.Carry");
 }
 
 }
