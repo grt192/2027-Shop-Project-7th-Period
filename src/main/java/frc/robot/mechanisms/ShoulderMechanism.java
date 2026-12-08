@@ -63,10 +63,10 @@ public class ShoulderMechanism implements Mechanism {
 
             encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
             encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = discontinuityRot;
-}
+
         /** offset of shoulder and encoder is 0 because the encoder is mounted directly on */ 
         mShoulderEncoder.getConfigurator().apply(encoderConfig);
-
+}
         /** connect cancoder to the shoulder talonfx */
         ShoulderConfiguration.Feedback.FeedbackRemoteSensorID = mShoulderEncoder.getDeviceID();
         ShoulderConfiguration.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
