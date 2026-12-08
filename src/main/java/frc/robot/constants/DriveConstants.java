@@ -1,11 +1,8 @@
 package frc.robot.constants;
 
-import com.pathplanner.lib.config.RobotConfig;
-import com.pathplanner.lib.path.PathConstraints;
 import frc.utils.PIDConstants;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.system.DCMotor;
 
 public final class DriveConstants {
     private DriveConstants() {}
@@ -50,42 +47,6 @@ public final class DriveConstants {
         public static final double PEAK_TORQUE_CURRENT_AMPS = 40.0;
 
         public static final PIDConstants DEFAULT_PID = PIDConstants.ZERO.withKP(190.0).withKD(7.0).withKS(1.0);
-    }
-
-    public static final class Auto {
-        public static final double ROBOT_MASS_KG = 53.932133;
-        public static final double ROBOT_MOI_KG_M2 = 6.43;
-        public static final double WHEEL_COF = 1.2;
-        public static final double DRIVE_CURRENT_LIMIT_AMPS = 54.0;
-
-        public static final double TRANSLATION_KP = 1.6;
-        public static final double ROTATION_KP = 4.0;
-
-        public static final double MAX_VELOCITY_MPS = 3.87;
-        public static final double MAX_ACCEL_MPS_SQ = 7.0;
-        public static final double MAX_ANGULAR_VELOCITY_RAD_PER_SEC = Math.toRadians(540.0);
-        public static final double MAX_ANGULAR_ACCEL_RAD_PER_SEC_SQ = Math.toRadians(1718.87);
-        public static final double AT_POSE_TOLERANCE_METERS = 0.05;
-
-        public static final RobotConfig ROBOT_CONFIG = new RobotConfig(
-            ROBOT_MASS_KG,
-            ROBOT_MOI_KG_M2,
-            new com.pathplanner.lib.config.ModuleConfig(
-                WHEEL_RADIUS_METERS,
-                MAX_LINEAR_SPEED_MPS,
-                WHEEL_COF,
-                DCMotor.getKrakenX60Foc(1),
-                Drive.GEAR_REDUCTION,
-                DRIVE_CURRENT_LIMIT_AMPS,
-                1),
-            MODULE_TRANSLATIONS);
-
-        public static final PathConstraints PATH_CONSTRAINTS = new PathConstraints(
-            MAX_VELOCITY_MPS,
-            MAX_ACCEL_MPS_SQ,
-            MAX_ANGULAR_VELOCITY_RAD_PER_SEC,
-            MAX_ANGULAR_ACCEL_RAD_PER_SEC_SQ,
-            12.0);
     }
 
     public static final class Gyro {

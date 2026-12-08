@@ -4,22 +4,11 @@
 
 package frc.robot;
 
-import static org.wpilib.units.Units.Seconds;
-
-import frc.robot.commands.PathPlannerAutos;
-import org.wpilib.command3.Trigger;
-import org.wpilib.driverstation.RobotState;
 import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.OpMode;
 
-@Autonomous(name = "One Piece")
+@Autonomous
 public class Auton implements OpMode {
-    private final Trigger enabled = new Trigger(RobotState::isEnabled);
-
-    public Auton(Robot robot) {
-        PathPlannerAutos.registerNamedCommand(
-            "SimScoreUpper",
-            () -> robot.superstructure.outtakeUpper().withTimeout(Seconds.of(1.5)));
-        enabled.onTrue(PathPlannerAutos.load(robot.drive, "OnePiece"));
-    }
+  public Auton(Robot robot) {
+  }
 }

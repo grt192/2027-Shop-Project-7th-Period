@@ -1,24 +1,11 @@
 package frc.robot.mechanisms.drive;
 
-import com.pathplanner.lib.config.PIDConstants;
-import com.pathplanner.lib.controllers.PPHolonomicDriveController;
-import com.pathplanner.lib.path.GoalEndState;
-import com.pathplanner.lib.path.IdealStartingState;
-import com.pathplanner.lib.path.PathPlannerPath;
-import com.pathplanner.lib.path.Waypoint;
-import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
-import com.pathplanner.lib.trajectory.PathPlannerTrajectoryState;
-import com.pathplanner.lib.util.FlippingUtil;
-import com.pathplanner.lib.util.PathPlannerLogging;
 import frc.robot.constants.DriveConstants;
-import frc.robot.constants.VisionConstants;
 import frc.robot.mechanisms.vision.TimestampedVisionUpdate;
 import frc.utils.ComponentStatus.BrakeMode;
 import java.util.function.Consumer;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.DoubleSupplier;
-import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
@@ -51,10 +38,6 @@ public class Drive implements Mechanism {
     private Rotation2d driverHeadingOffset = Rotation2d.ZERO;
     private Optional<Alliance> appliedAlliance = Optional.empty();
 
-    private final PPHolonomicDriveController pathController = new PPHolonomicDriveController(
-        new PIDConstants(DriveConstants.Auto.TRANSLATION_KP, 0.0, 0.0),
-        new PIDConstants(DriveConstants.Auto.ROTATION_KP, 0.0, 0.0));
-
     public Drive(GyroIO gyroIO, ModuleIO flIO, ModuleIO frIO, ModuleIO blIO, ModuleIO brIO) {
         this.gyroIO = gyroIO;
         modules[0] = new Module(flIO, DriveConstants.MODULE_CONFIGS[0].name());
@@ -66,9 +49,6 @@ public class Drive implements Mechanism {
             lastModulePositions[i] = new SwerveModulePosition();
         }
         poseEstimator = new SwerveDrivePoseEstimator(kinematics, rawGyroRotation, lastModulePositions, Pose2d.ZERO);
-
-        FlippingUtil.fieldSizeX = VisionConstants.FIELD_X_M;
-        FlippingUtil.fieldSizeY = VisionConstants.FIELD_Y_M;
 
         Scheduler.getDefault().addPeriodic(this::periodic);
     }
@@ -181,89 +161,6 @@ public class Drive implements Mechanism {
 
     public Command resetDriverHeadingCommand() {
         return run(coroutine -> resetDriverHeading()).named("Drive.ResetDriverHeading");
-    }
-
-    public Command followPath(PathPlannerPath path, String name) {
-        return followPath(() -> path, name);
-    }
-
-    public Command followPath(Supplier<PathPlannerPath> pathSupplier, String name) {
-        return run(coroutine -> {
-            PathPlannerPath path = pathSupplier.get();
-            if (path == null) {
-                return;
-            }
-            path = withoutEventMarkers(path);
-            if (shouldFlipPath() && !path.preventFlipping) {
-                path = path.flipPath();
-            }
-
-            PathPlannerTrajectory trajectory = path.generateTrajectory(
-                getChassisVelocities(), getRotation(), DriveConstants.Auto.ROBOT_CONFIG);
-            pathController.reset(getPose(), getChassisVelocities());
-            PathPlannerLogging.logActivePath(path);
-            Logger.recordOutput("Drive/Path/Active", path.getPathPoses().toArray(new Pose2d[0]));
-
-            double startTime = Timer.getTimestamp();
-            double elapsed = 0.0;
-            while (elapsed < trajectory.getTotalTimeSeconds()) {
-                elapsed = Timer.getTimestamp() - startTime;
-                PathPlannerTrajectoryState target = trajectory.sample(elapsed);
-                Logger.recordOutput("Drive/Path/TargetPose", target.pose);
-                runVelocity(pathController.calculateRobotRelativeSpeeds(getPose(), target));
-                coroutine.yield();
-            }
-            stop();
-            Logger.recordOutput("Drive/Path/Active", new Pose2d[0]);
-        })
-            .whenCanceled(this::stop)
-            .named(name);
-    }
-
-    public Command driveToPose(Supplier<Pose2d> targetSupplier, String name) {
-        return followPath(() -> {
-            Pose2d start = getPose();
-            Pose2d target = targetSupplier.get();
-            if (start.getTranslation().getDistance(target.getTranslation())
-                < DriveConstants.Auto.AT_POSE_TOLERANCE_METERS) {
-                return null;
-            }
-
-            Rotation2d travel = target.getTranslation().minus(start.getTranslation()).getAngle().orElse(Rotation2d.ZERO);
-            List<Waypoint> waypoints = PathPlannerPath.waypointsFromPoses(
-                new Pose2d(start.getTranslation(), travel),
-                new Pose2d(target.getTranslation(), travel));
-            PathPlannerPath path = new PathPlannerPath(
-                waypoints,
-                DriveConstants.Auto.PATH_CONSTRAINTS,
-                new IdealStartingState(0.0, start.getRotation()),
-                new GoalEndState(0.0, target.getRotation()));
-            path.preventFlipping = true;
-            return path;
-        }, name);
-    }
-
-    private static PathPlannerPath withoutEventMarkers(PathPlannerPath path) {
-        if (path.getEventMarkers().isEmpty()) {
-            return path;
-        }
-        PathPlannerPath stripped = new PathPlannerPath(
-            path.getWaypoints(),
-            path.getRotationTargets(),
-            path.getPointTowardsZones(),
-            path.getConstraintZones(),
-            List.of(),
-            path.getGlobalConstraints(),
-            path.getIdealStartingState(),
-            path.getGoalEndState(),
-            path.isReversed());
-        stripped.name = path.name;
-        stripped.preventFlipping = path.preventFlipping;
-        return stripped;
-    }
-
-    public boolean shouldFlipPath() {
-        return MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED;
     }
 
     public SwerveModulePosition[] getModulePositions() {
