@@ -128,6 +128,10 @@ public Command intakeBall() {
     return holdArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE).named("Superstructure.Arm.IntakeBall");
 }
 
+public Command intakeGroundBall() {
+    return holdArmAngle(Constants.PresetConstants.ARM_GROUND_INTAKE_ANGLE).named("Superstructure.Arm.IntakeGroundBall");
+}
+
 public Command outtakeHighShelf() {
     return holdArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeHigh");
 }

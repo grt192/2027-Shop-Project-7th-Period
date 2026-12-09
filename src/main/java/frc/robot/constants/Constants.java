@@ -82,6 +82,10 @@ public final class Constants {
     public static final double SHOULDER_HIGH_OUTTAKE_ANGLE = 1;
     public static final double ARM_HIGH_OUTTAKE_ANGLE = 1;
 
+    /** ground intake */
+    public static final double SHOULDER_GROUND_INTAKE_ANGLE = 1;
+    public static final double ARM_GROUND_INTAKE_ANGLE = 1;
+
   }
 
   public static class FieldConstants {

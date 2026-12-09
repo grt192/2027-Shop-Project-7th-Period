@@ -4,8 +4,6 @@
 
 package frc.robot.opmodes;
 
-import java.util.Optional;
-
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Trigger;
 import org.wpilib.driverstation.RobotState;
