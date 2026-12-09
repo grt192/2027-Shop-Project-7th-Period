@@ -4,12 +4,19 @@
 
 package frc.robot;
 
+import org.wpilib.command3.Command;
 import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.OpMode;
 
 @Autonomous
 
 public class Auton implements OpMode {
+  
   public Auton(Robot robot) {
+
+    
   }
-}
+
+  
+  }
+

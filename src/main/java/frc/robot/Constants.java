@@ -25,7 +25,7 @@ public final class Constants {
 
       public static final double GEAR_RATIO = 1;
 
-
+      public static final double VOLTAGE_LIMIT = 1;
     }
   public static class ArmPivotConstants {
 
@@ -45,6 +45,7 @@ public final class Constants {
 
       public static final double GEAR_RATIO = 1;
 
+      public static final double VOLTAGE_LIMIT = 1;
 
   }
   
@@ -84,10 +85,11 @@ public final class Constants {
     public static final double ROBOT_MASS= 1;
     public static final double BASE_LENGTH_IN= 1;
     public static final double WHEEL_RADIUS_IN = 1;
-
+    public static final double MAX_ANGULAR_VELOCITY_ROT = 1;
+    public static final double MAX_ANGULAR_ACCELERATION_ROT = 1;
   }
 
-  public static class FieldConstant {
+  public static class FieldConstants {
     public static final double FIELD_WIDTH_IN = 1;
     public static final double FIELD_LENGTH_IN = 1;
   }

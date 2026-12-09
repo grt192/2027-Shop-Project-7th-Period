@@ -47,6 +47,10 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.Slot0.kG = Constants.ArmPivotConstants.KG;
         ArmConfiguration.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
 
+        /** voltage limitin' */
+        ArmConfiguration.Voltage.PeakForwardVoltage = Constants.ArmPivotConstants.VOLTAGE_LIMIT;
+        ArmConfiguration.Voltage.PeakReverseVoltage = -Constants.ArmPivotConstants.VOLTAGE_LIMIT;
+
         /** cancoder configurin' */
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();

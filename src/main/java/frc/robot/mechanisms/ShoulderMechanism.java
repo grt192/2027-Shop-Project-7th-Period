@@ -50,6 +50,10 @@ public class ShoulderMechanism implements Mechanism {
         ShoulderConfiguration.Slot0.kG = Constants.ShoulderPivotConstants.KG;
         ShoulderConfiguration.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
 
+        /** voltage limitin' */
+        ShoulderConfiguration.Voltage.PeakForwardVoltage = Constants.ShoulderPivotConstants.VOLTAGE_LIMIT;
+        ShoulderConfiguration.Voltage.PeakReverseVoltage = -Constants.ShoulderPivotConstants.VOLTAGE_LIMIT;
+
         /** cancoder configurin'*/
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
