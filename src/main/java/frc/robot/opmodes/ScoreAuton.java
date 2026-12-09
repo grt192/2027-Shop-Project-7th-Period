@@ -11,6 +11,7 @@ import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.OpMode;
 
 import frc.robot.Robot;
+import frc.robot.constants.AutonConstants;
 
 @Autonomous
 
@@ -30,14 +31,13 @@ public class ScoreAuton implements OpMode {
           coroutine.awaitAll(
               DriveCommands.driveToPose(swerve, () -> HUMAN_STATION_POSE, "Auto.ToHumanStation"),
               superstructure.goToHumanIntake());
-          coroutine.await(superstructure.intake().withTimeout(Seconds.of(AUTO_INTAKE_SECONDS)));
+          coroutine.await(superstructure.intake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
 
           coroutine.awaitAll(
-              Superstructure.driveToPose(swerve, () -> HIGH_SHELF_POSE, "Auto.ToHighShelf"),
-              superstructure.goToHighShelf());
+              superstructure.driveToPose(swerve, () -> HIGH_SHELF_POSE, "Auto.ToHighShelf"),
 
           /** aternating the outtake pattern */ 
-          coroutine.await(robot.superstructure.alternatingSwing().withTimeout(Seconds.of(AUTO_OUTTAKE_SECONDS)));
+          coroutine.await(robot.superstructure.alternatingSwing().withTimeout(Seconds.of(AutonConstants.AUTO_OUTTAKE_S)));
 
         })
         .named("Auto.IntakeScore");
