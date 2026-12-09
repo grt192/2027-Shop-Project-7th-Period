@@ -303,9 +303,42 @@ public class Drive implements Mechanism {
 	2c.) alliance flipping
 	2d.) drive to pose (go from current location to another part of field) */
 
-  public static Command followPath(frc.robot.mechanisms.drive.Drive swerve, PathPlannerPath path, String name) {
-   
-  }
+  public static Command followPath(frc.robot.mechanisms.drive.Drive swerve, Supplier<PathPlannerPath> pathSupplier,String name) {
+    return swerve.run(
+          coroutine -> {
+            PathPlannerPath path = pathSupplier.get();
+            /** in case there's no path available, just stop */
+            if (path == null) {
+              swerve.stop();
+              return;
+            }
+
+            /** generate the trajectory */
+            var generatedTrajectory = path.generateTrajectory(swerve.getChassisVelocities(), swerve.getRotation(), robotConfig);
+
+            /** get starting and total duration epxected */
+            double startTime = Timer.getTimestamp();
+            double totalDuration = generatedTrajectory.getTotalTimeSeconds();
+
+            /** while its still going, keep track of time elapsed and find the goal state */
+            while (Timer.getTimestamp() - startTime < totalDuration) {
+              double elapsed = Timer.getTimestamp() - startTime;
+              var targetState = generatedTrajectory.sample(elapsed);
+              /** check, constantly recalcualate swerve as needed
+               * yield so that other commands can run, but this will keep running until the path is completed
+               */
+              ChassisVelocities speeds =
+                  controller.calculateRobotRelativeSpeeds(swerve.getPose(), targetState);
+              swerve.runVelocity(speeds);
+              coroutine.yield();
+            }
+
+            swerve.stop();
+          })
+      .whenCanceled(swerve::stop)
+      .named(name);
+}
+
   public static Command driveToPose(frc.robot.mechanisms.drive.Drive swerve,
       Supplier<Pose2d> blueAllianceTarget,String name) {
       
@@ -339,29 +372,8 @@ public class Drive implements Mechanism {
                     new IdealStartingState(0.0, start.getRotation()),
                     new GoalEndState(0.0, target.getRotation()));
             straightPath.preventFlipping = true;
+            coroutine.await(followPath(swerve, () -> straightPath, name + ".FollowPath"));
       
-            /** generated trajectory from current pose */
-             var generatedTrajectory =
-                straightPath.generateTrajectory(
-                    swerve.getChassisVelocities(), swerve.getRotation(), robotConfig);
-
-             /** get total and current times, can check progress */
-            double startTime = Timer.getTimestamp();
-            double totalDuration = generatedTrajectory.getTotalTimeSeconds();
-
-            /** while its still going, keep track of time elapsed and find the goal state */
-            while (Timer.getTimestamp() - startTime < totalDuration) {
-              double elapsed = Timer.getTimestamp() - startTime;
-              var targetState = generatedTrajectory.sample(elapsed);
-              /** check, constantly recalcualate swerve as needed
-               * yield so that other commands can run, but this will keep running until the path is completed
-               */
-              ChassisVelocities speeds =
-                  controller.calculateRobotRelativeSpeeds(swerve.getPose(), targetState);
-              swerve.runVelocity(speeds);
-              coroutine.yield();
-            }
-
             swerve.stop();
           })
       .whenCanceled(swerve::stop)
