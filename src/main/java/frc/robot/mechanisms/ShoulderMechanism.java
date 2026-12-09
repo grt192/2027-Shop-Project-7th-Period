@@ -5,13 +5,14 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
+
+import frc.robot.constants.Constants;
+
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.controls.PositionVoltage;
 
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
-
-import frc.robot.Constants;
 
 /** can can can coder! */
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -55,9 +56,9 @@ public class ShoulderMechanism implements Mechanism {
         ShoulderConfiguration.Voltage.PeakReverseVoltage = -Constants.ShoulderPivotConstants.VOLTAGE_LIMIT;
 
         /** current limitin */
-        ShoulderConfiguration.CurrentLimits.SupplyCurrentLimit = Constants.ShoulderPivotConstants.CURRENT_LIMIT;
-        ShoulderConfiguration.CurrentLimits.SupplyCurrentLimitEnable = true;
-        
+        ShoulderConfiguration.CurrentLimits.StatorCurrentLimit = Constants.ShoulderPivotConstants.CURRENT_LIMIT;
+        ShoulderConfiguration.CurrentLimits.StatorCurrentLimitEnable = true;
+
         /** cancoder configurin'*/
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();

@@ -7,6 +7,9 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
+
+import frc.robot.constants.Constants;
+
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -15,8 +18,6 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.NeedsNameBuilderStage;
 import org.wpilib.util.Alert;
-
-import frc.robot.Constants;
 
 public class ArmMechanism implements Mechanism {
     private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM,new CANBus());
@@ -55,8 +56,8 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.Voltage.PeakReverseVoltage = -Constants.ArmPivotConstants.VOLTAGE_LIMIT;
 
         /** current limitin */
-        ArmConfiguration.CurrentLimits.SupplyCurrentLimit = Constants.ArmPivotConstants.CURRENT_LIMIT;
-        ArmConfiguration.CurrentLimits.SupplyCurrentLimitEnable = true;
+        ArmConfiguration.CurrentLimits.StatorCurrentLimit = Constants.ArmPivotConstants.CURRENT_LIMIT;
+        ArmConfiguration.CurrentLimits.StatorCurrentLimitEnable = true;
         
         /** cancoder configurin' */
 

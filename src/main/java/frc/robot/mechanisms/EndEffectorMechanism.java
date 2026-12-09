@@ -4,9 +4,10 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.ctre.phoenix6.controls.VoltageOut;
 
-import frc.robot.Constants;
+import frc.robot.constants.Constants;
+
+import com.ctre.phoenix6.controls.VoltageOut;
 
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
