@@ -305,19 +305,19 @@ public class Drive implements Mechanism {
 	2c.) alliance flipping
 	2d.) drive to pose (go from current location to another part of field) */
 
-  public Command followPath(frc.robot.mechanisms.drive.Drive swerve, Supplier<PathPlannerPath> pathSupplier,String name) {
-    return swerve.run(
+  public Command followPath(Supplier<PathPlannerPath> pathSupplier,String name) {
+    return run(
           coroutine -> {
             PathPlannerPath path = pathSupplier.get();
             /** in case there's no path available, just stop */
             if (path == null) {
-              swerve.stop();
+              stop();
               return;
             }
 
             /** generate the trajectory */
-            var generatedTrajectory = path.generateTrajectory(swerve.getChassisVelocities(), swerve.getRotation(), robotConfig);
-            controller.reset(swerve.getPose(), swerve.getChassisVelocities());
+            var generatedTrajectory = path.generateTrajectory(getChassisVelocities(), getRotation(), robotConfig);
+            controller.reset(getPose(), getChassisVelocities());
 
             /** get starting and total duration epxected */
             double startTime = Timer.getTimestamp();
@@ -331,20 +331,20 @@ public class Drive implements Mechanism {
                * yield so that other commands can run, but this will keep running until the path is completed
                */
               ChassisVelocities speeds =
-                  controller.calculateRobotRelativeSpeeds(swerve.getPose(), targetState);
-              swerve.runVelocity(speeds);
+                  controller.calculateRobotRelativeSpeeds(getPose(), targetState);
+              runVelocity(speeds);
               coroutine.yield();
             }
 
-            swerve.stop();
+            stop();
           })
-      .whenCanceled(swerve::stop)
+      .whenCanceled(this::stop)
       .named(name);
 }
 
 /**overload, takes in path name and makes the robot follow path*/
   public Command followPath(Drive swerve, String pathName) {
-  return followPath(swerve, () -> loadPath(pathName), "Path." + pathName);
+  return followPath(() -> loadPath(pathName), "Path." + pathName);
 }
 
 /** loading path from generated ones
@@ -365,17 +365,16 @@ public static PathPlannerPath loadPath(String pathName) {
   }
 }
 
-  public Command driveToPose(frc.robot.mechanisms.drive.Drive swerve,
-      Supplier<Pose2d> blueAllianceTarget,String name) {
+  public Command driveToPose(Supplier<Pose2d> blueAllianceTarget,String name) {
       
-      return swerve.run(coroutine -> {
+      return run(coroutine -> {
         /** get current and endin positions for path */
-            Pose2d start = swerve.getPose();
+            Pose2d start = getPose();
             Pose2d target = flipForAlliance(blueAllianceTarget.get());
 
             /**  already within tolerance then skip driving*/
             if (start.getTranslation().getDistance(target.getTranslation()) < AutonConstants.POSE_TOLERANCE_IN * 0.0254) {
-              swerve.stop(); return;
+              stop(); return;
             }
 
             /** calculate the vector that needs to be traveled to get to target from current/initial point */
@@ -398,9 +397,9 @@ public static PathPlannerPath loadPath(String pathName) {
                     new IdealStartingState(0.0, start.getRotation()),
                     new GoalEndState(0.0, target.getRotation()));
             straightPath.preventFlipping = true;
-            coroutine.await(followPath(swerve, () -> straightPath, name + ".FollowPath"));
+            coroutine.await(followPath(() -> straightPath, name + ".FollowPath"));
           })
-      .whenCanceled(swerve::stop)
+      .whenCanceled(this::stop)
       .named(name);
 }
 }
