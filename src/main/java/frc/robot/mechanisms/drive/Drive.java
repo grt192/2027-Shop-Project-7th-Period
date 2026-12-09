@@ -304,7 +304,7 @@ public class Drive implements Mechanism {
 	2c.) alliance flipping
 	2d.) drive to pose (go from current location to another part of field) */
 
-  public static Command followPath(frc.robot.mechanisms.drive.Drive swerve, Supplier<PathPlannerPath> pathSupplier,String name) {
+  public Command followPath(frc.robot.mechanisms.drive.Drive swerve, Supplier<PathPlannerPath> pathSupplier,String name) {
     return swerve.run(
           coroutine -> {
             PathPlannerPath path = pathSupplier.get();
@@ -342,14 +342,14 @@ public class Drive implements Mechanism {
 }
 
 /**overload, takes in path name and makes the robot follow path*/
-  public static Command followPath(Drive swerve, String pathName) {
+  public Command followPath(Drive swerve, String pathName) {
   return followPath(swerve, () -> loadPath(pathName), "Path." + pathName);
 }
 
 /** loading path from generated ones
  * flip flip if red alliance
  */
-public static PathPlannerPath loadPath(String pathName) {
+public PathPlannerPath loadPath(String pathName) {
   try {
     PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
     if (isRedAlliance()) {
@@ -364,7 +364,7 @@ public static PathPlannerPath loadPath(String pathName) {
   }
 }
 
-  public static Command driveToPose(frc.robot.mechanisms.drive.Drive swerve,
+  public Command driveToPose(frc.robot.mechanisms.drive.Drive swerve,
       Supplier<Pose2d> blueAllianceTarget,String name) {
       
       return swerve.run(coroutine -> {
@@ -398,7 +398,6 @@ public static PathPlannerPath loadPath(String pathName) {
                     new GoalEndState(0.0, target.getRotation()));
             straightPath.preventFlipping = true;
             coroutine.await(followPath(swerve, () -> straightPath, name + ".FollowPath"));
-    
           })
       .whenCanceled(swerve::stop)
       .named(name);
