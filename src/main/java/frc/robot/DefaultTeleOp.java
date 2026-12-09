@@ -5,11 +5,18 @@ import org.wpilib.opmode.*;
 @Teleop
 public class DefaultTeleOp implements OpMode {
     public DefaultTeleOp(Robot robot) {
+        /** joystick drive only while teleop is selected: left stick = drive, right stick = turn */
+        robot.drive.setDefaultCommand(robot.drive.joystickDrive(
+            () -> -robot.driverController.getLeftY(),
+            () -> -robot.driverController.getLeftX(),
+            () -> -robot.driverController.getRightX()));
 
         robot.driverController.b().onTrue(robot.superstructure.carry());
         robot.driverController.rightBumper().whileTrue(robot.superstructure.outtakeLower());
         robot.driverController.leftBumper().whileTrue(robot.superstructure.outtakeUpper());
         robot.driverController.x().whileTrue(robot.superstructure.intake());
 
+        /** in case we need to start spinning the wheels while carrying? maybe remove */
+        robot.driverController.rightBumper().whileTrue(robot.superstructure.intake());
     }
 }
