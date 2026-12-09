@@ -48,23 +48,24 @@ public class ScoreAuton implements OpMode {
               var startPath = Drive.loadPath(START_TO_STATION);
               coroutine.awaitAll(
                   drive.followPath(START_TO_STATION),
-                  superstructure.goToHumanIntake());
+                  superstructure.moveToIntake());
 
-              // Loop until autonomous ends or the command is canceled
+              /** loop de loop */
+
               while (true) {
                 coroutine.await(
                     superstructure.intake().withTimeout(Seconds.of(AUTO_INTAKE_SECONDS)));
 
                 coroutine.awaitAll(
                     drive.followPath(STATION_TO_SHELF),
-                    superstructure.goToHighShelf());
+                    superstructure.carry());
 
                 coroutine.await(
-                    superstructure.outtake().withTimeout(Seconds.of(AUTO_OUTTAKE_SECONDS)));
+                    superstructure.outtakeHigh().withTimeout(Seconds.of(AUTO_OUTTAKE_SECONDS)));
 
                 coroutine.awaitAll(
                     drive.followPath(SHELF_TO_STATION),
-                    superstructure.goToHumanIntake());
+                    superstructure.moveToIntake());
               }
             })
         .named("Auto.StationShelfLoop");
