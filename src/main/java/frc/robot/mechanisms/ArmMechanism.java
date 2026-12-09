@@ -47,10 +47,17 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.Slot0.kG = Constants.ArmPivotConstants.KG;
         ArmConfiguration.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
 
-        /** voltage limitin' */
+        /** voltage limitin'
+         * voltage = how much goes into motor, current = how much is drawn from battery
+         * voltage limit is to prevent drawing too much current and burning out motor
+         */
         ArmConfiguration.Voltage.PeakForwardVoltage = Constants.ArmPivotConstants.VOLTAGE_LIMIT;
         ArmConfiguration.Voltage.PeakReverseVoltage = -Constants.ArmPivotConstants.VOLTAGE_LIMIT;
 
+        /** current limitin */
+        ArmConfiguration.CurrentLimits.SupplyCurrentLimit = Constants.ArmPivotConstants.CURRENT_LIMIT;
+        ArmConfiguration.CurrentLimits.SupplyCurrentLimitEnable = true;
+        
         /** cancoder configurin' */
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();

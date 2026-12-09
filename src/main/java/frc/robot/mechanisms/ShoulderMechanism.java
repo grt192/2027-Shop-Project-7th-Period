@@ -54,6 +54,10 @@ public class ShoulderMechanism implements Mechanism {
         ShoulderConfiguration.Voltage.PeakForwardVoltage = Constants.ShoulderPivotConstants.VOLTAGE_LIMIT;
         ShoulderConfiguration.Voltage.PeakReverseVoltage = -Constants.ShoulderPivotConstants.VOLTAGE_LIMIT;
 
+        /** current limitin */
+        ShoulderConfiguration.CurrentLimits.SupplyCurrentLimit = Constants.ShoulderPivotConstants.CURRENT_LIMIT;
+        ShoulderConfiguration.CurrentLimits.SupplyCurrentLimitEnable = true;
+        
         /** cancoder configurin'*/
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
