@@ -27,6 +27,7 @@ public final class Constants {
 
       public static final double VOLTAGE_LIMIT = 1;
       public static final double CURRENT_LIMIT = 1;
+      public static final double SUPPLY_CURRENT_LIMIT = 1;
     }
   public static class ArmPivotConstants {
 
@@ -48,6 +49,7 @@ public final class Constants {
 
       public static final double VOLTAGE_LIMIT = 1;
       public static final double CURRENT_LIMIT = 1;
+      public static final double SUPPLY_CURRENT_LIMIT = 1;
 
   }
   

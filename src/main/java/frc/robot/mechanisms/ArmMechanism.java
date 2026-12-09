@@ -59,6 +59,13 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.CurrentLimits.StatorCurrentLimit = Constants.ArmPivotConstants.CURRENT_LIMIT;
         ArmConfiguration.CurrentLimits.StatorCurrentLimitEnable = true;
         
+        ArmConfiguration.CurrentLimits.SupplyCurrentLimit = Constants.ArmPivotConstants.SUPPLY_CURRENT_LIMIT;
+        ArmConfiguration.CurrentLimits.SupplyCurrentLimitEnable = true;
+
+        ArmConfiguration.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Constants.ArmPivotConstants.MAX_ANGLE;
+        ArmConfiguration.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+
+        /** cancoder configurin'*/
         /** cancoder configurin' */
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
