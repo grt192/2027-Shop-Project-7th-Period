@@ -17,6 +17,7 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
@@ -338,6 +339,22 @@ public class Drive implements Mechanism {
       .whenCanceled(swerve::stop)
       .named(name);
 }
+
+/**overload, takes in path name and makes the robot follow path*/
+  public static Command followPath(Drive swerve, String pathName) {
+  return followPath(swerve, () -> loadPath(pathName), "Path." + pathName);
+}
+
+/** loading path from generated ones */
+  public static PathPlannerPath loadPath(String pathName) {
+    try {
+      return PathPlannerPath.fromPathFile(pathName);
+    } catch (Exception e) {
+      DriverStationErrors.reportError(
+          "Failed to load path " + pathName + ": " + e.getMessage(), false);
+      return null;
+    }
+  }
 
   public static Command driveToPose(frc.robot.mechanisms.drive.Drive swerve,
       Supplier<Pose2d> blueAllianceTarget,String name) {
