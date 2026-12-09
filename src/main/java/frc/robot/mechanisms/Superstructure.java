@@ -81,12 +81,12 @@ public class Superstructure implements Mechanism {
 
     public Command intakeGround() {
         return run(coroutine -> {
-            coroutine.fork(shoulder.outtakeLowShelf(), arm.outtakeLowShelf());
+            coroutine.fork(shoulder.intakeGroundBall(), arm.intakeGroundBall());
             coroutine.waitUntil(() ->
                 shoulder.atTargetAngle()
                 && arm.atTargetAngle());
-            coroutine.await(endEffector.outtakeBall());
-        }).named("Superstructure.OuttakeLower");
+            coroutine.await(endEffector.intakeBall());
+        }).named("Superstructure.IntakeGround");
     }
 
 }
