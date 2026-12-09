@@ -71,6 +71,10 @@ public class Drive implements Mechanism {
         poseEstimator = new SwerveDrivePoseEstimator(kinematics, rawGyroRotation, lastModulePositions, Pose2d.ZERO);
 
         Scheduler.getDefault().addPeriodic(this::periodic);
+
+        if (!robotConfig.hasValidConfig()) {
+            DriverStationErrors.reportError("PathPlanner config doesn't match the code, check the alerts: " , false);
+        }
     }
 
     private void periodic() {
