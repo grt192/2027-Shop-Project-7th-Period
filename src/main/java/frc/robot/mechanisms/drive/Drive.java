@@ -298,7 +298,14 @@ public class Drive implements Mechanism {
     return isRedAlliance() ? FlippingUtil.flipFieldPose(bluePose) : bluePose;
   }
 
-  
+  /** 2a.) get basic followPath command
+	2b.) get path file from PathPlanner and make an overload that follows a path by name
+	2c.) alliance flipping
+	2d.) drive to pose (go from current location to another part of field) */
+
+  public static Command followPath(frc.robot.mechanisms.drive.Drive swerve, PathPlannerPath path, String name) {
+   
+  }
   public static Command driveToPose(frc.robot.mechanisms.drive.Drive swerve,
       Supplier<Pose2d> blueAllianceTarget,String name) {
       

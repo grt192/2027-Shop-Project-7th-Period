@@ -11,6 +11,7 @@ import frc.robot.constants.Constants;
 import frc.robot.constants.DriveConstants;
 import frc.robot.constants.RobotConstants;
 import frc.robot.constants.VisionConstants;
+import frc.robot.mechanisms.Superstructure;
 import frc.robot.mechanisms.drive.Drive;
 import frc.robot.mechanisms.drive.GyroIO;
 import frc.robot.mechanisms.drive.GyroIOPigeon2;

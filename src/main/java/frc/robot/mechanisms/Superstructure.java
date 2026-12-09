@@ -1,12 +1,8 @@
-package frc.robot;
+package frc.robot.mechanisms;
 
 import org.wpilib.command3.Mechanism;
 
 import org.wpilib.command3.Command;
-
-import frc.robot.mechanisms.ArmMechanism;
-import frc.robot.mechanisms.ShoulderMechanism;
-import frc.robot.mechanisms.EndEffectorMechanism;
 
 public class Superstructure implements Mechanism {
     private final ShoulderMechanism shoulder = new ShoulderMechanism();
