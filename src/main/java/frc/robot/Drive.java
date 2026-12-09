@@ -78,7 +78,7 @@ public class Drive {
       Supplier<Pose2d> blueAllianceTarget,String name) {
       
       return swerve.run(coroutine -> {
-        /** get current and ending positions for path */
+        /** get current and endin positions for path */
             Pose2d start = swerve.getPose();
             Pose2d target = flipForAlliance(blueAllianceTarget.get());
 

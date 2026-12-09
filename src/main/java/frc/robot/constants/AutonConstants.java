@@ -18,5 +18,7 @@ public static final double ROBOT_MOI = 1;
 
     public static final double TRANSLATION_KP = 1;
     public static final double ROTATION_KP = 1;
+
+    public static final double POSE_TOLERANCE_IN = 1;
   }
 

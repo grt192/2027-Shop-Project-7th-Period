@@ -59,6 +59,12 @@ public class ShoulderMechanism implements Mechanism {
         ShoulderConfiguration.CurrentLimits.StatorCurrentLimit = Constants.ShoulderPivotConstants.CURRENT_LIMIT;
         ShoulderConfiguration.CurrentLimits.StatorCurrentLimitEnable = true;
 
+        ShoulderConfiguration.CurrentLimits.SupplyCurrentLimit = Constants.ShoulderPivotConstants.SUPPLY_CURRENT_LIMIT;
+        ShoulderConfiguration.CurrentLimits.SupplyCurrentLimitEnable = true;
+
+        ShoulderConfiguration.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Constants.ShoulderPivotConstants.MAX_ANGLE;
+        ShoulderConfiguration.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+
         /** cancoder configurin'*/
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
