@@ -73,6 +73,12 @@ public class Superstructure implements Mechanism {
         }).named("Alternating Swing Auto");
     }
 
+    public Command moveToIntake() {
+        return run(coroutine -> {
+            coroutine.awaitAll(shoulder.intakeBall(), arm.intakeBall());
+        }).named("Superstructure.MoveToIntake");
+    }
+
 }
 
 
