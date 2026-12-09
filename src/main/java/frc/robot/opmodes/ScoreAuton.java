@@ -18,6 +18,21 @@ import frc.robot.constants.AutonConstants;
 public class ScoreAuton implements OpMode {
   private final Trigger enabled = new Trigger(RobotState::isEnabled);
 
+  private static final String START_TO_STATION = "StartToHPS";
+  private static final String STATION_TO_SHELF = "HPSToShelf";
+  private static final String SHELF_TO_STATION = "ShelfToHPS";
+
+
+   public StationShelfLoopAuto(Robot robot) {
+    //load the path files when this opmode is picked, so a missing file shows an error before enabling
+    DriveCommands.loadPath(START_TO_STATION);
+    DriveCommands.loadPath(STATION_TO_SHELF);
+    DriveCommands.loadPath(SHELF_TO_STATION);
+
+    //starts the routine when auto is enabled
+    enabled.onTrue(stationShelfLoop(robot));
+  }
+  
   public ScoreAuton(Robot robot) {
   }
 

@@ -349,7 +349,7 @@ public class Drive implements Mechanism {
 /** loading path from generated ones
  * flip flip if red alliance
  */
-public PathPlannerPath loadPath(String pathName) {
+public static PathPlannerPath loadPath(String pathName) {
   try {
     PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
     if (isRedAlliance()) {
