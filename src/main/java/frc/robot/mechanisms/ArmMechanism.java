@@ -66,7 +66,7 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
         
         ArmConfiguration.Feedback.SensorToMechanismRatio = 1.0; 
-        ArmConfiguration.Feedback.RotorToSensorRatio = Constants.ShoulderPivotConstants.GEAR_RATIO;
+        ArmConfiguration.Feedback.RotorToSensorRatio = Constants.ArmPivotConstants.GEAR_RATIO;
         /** apply configuration settings */
         mArmPivot.getConfigurator().apply(ArmConfiguration);
 }

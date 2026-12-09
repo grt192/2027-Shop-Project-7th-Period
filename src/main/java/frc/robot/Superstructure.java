@@ -73,7 +73,6 @@ public class Superstructure implements Mechanism {
 
                 coroutine.fork(outtakeMove);
                 coroutine.waitUntil(shoulder::atTargetAngle);
-
             }
         }).named("Alternating Swing Auto");
     }

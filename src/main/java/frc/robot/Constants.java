@@ -43,7 +43,7 @@ public final class Constants {
       public static final double MAX_ANGLE = 1;
       public static final double MIN_ANGLE = 1;
 
-       public static final double GEAR_RATIO = 1;
+      public static final double GEAR_RATIO = 1;
 
 
   }
@@ -56,6 +56,7 @@ public final class Constants {
       public static final double MAX_VOLTAGE = 1;
 
   }
+
   public static class PresetConstants {
     public static final double END_EFFECTOR_OUTTAKE_VOLTAGE = 1;
     public static final double END_EFFECTOR_INTAKE_VOLTAGE = 1;
@@ -76,6 +77,19 @@ public final class Constants {
     public static final double SHOULDER_HIGH_OUTTAKE_ANGLE = 1;
     public static final double ARM_HIGH_OUTTAKE_ANGLE = 1;
 
+  }
+
+  public static class PhysicalConstants {
+    public static final double BASE_WIDTH_IN = 1;
+    public static final double ROBOT_MASS= 1;
+    public static final double BASE_LENGTH_IN= 1;
+    public static final double WHEEL_RADIUS_IN = 1;
+
+  }
+
+  public static class FieldConstant {
+    public static final double FIELD_WIDTH_IN = 1;
+    public static final double FIELD_LENGTH_IN = 1;
   }
   
 }
