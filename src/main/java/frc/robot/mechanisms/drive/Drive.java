@@ -316,6 +316,7 @@ public class Drive implements Mechanism {
 
             /** generate the trajectory */
             var generatedTrajectory = path.generateTrajectory(swerve.getChassisVelocities(), swerve.getRotation(), robotConfig);
+            controller.reset(swerve.getPose(), swerve.getChassisVelocities());
 
             /** get starting and total duration epxected */
             double startTime = Timer.getTimestamp();
