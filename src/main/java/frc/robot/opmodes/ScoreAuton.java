@@ -10,6 +10,8 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Trigger;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.geometry.Pose2d;
+import static org.wpilib.units.Units.Seconds;
+import org.wpilib.units.measure.Time;
 import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.OpMode;
 
@@ -35,41 +37,38 @@ public class ScoreAuton implements OpMode {
     enabled.onTrue(AutonLoop(robot));
   }
 
-  public AutonLoop(Robot robot) {
+  public Command AutonLoop(Robot robot) {
     var swerve = robot.drive;
     var superstructure = robot.superstructure; 
 
-    return coroutine -> {
-
-          return Command.noRequirements(
+    return Command.noRequirements(
             coroutine -> {
-              
               /** from start to station */
               var startPath = Drive.loadPath(START_TO_STATION);
-              coroutine.awaitAll(
-                  drive.followPath(START_TO_STATION),
+              coroutine.awaitAll(robot.drive.followPath(swerve, START_TO_STATION),
                   superstructure.moveToIntake());
 
-              /** loop de loop */
+              /** loop de loop
+                intakes, then carries, then goes to shelf, outtakes high, goes to intake then repeats
+               */
 
               while (true) {
                 coroutine.await(
-                    superstructure.intake().withTimeout(Seconds.of(AUTO_INTAKE_SECONDS)));
+                    superstructure.intake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
 
                 coroutine.awaitAll(
-                    drive.followPath(STATION_TO_SHELF),
+                    robot.drive.followPath(swerve, STATION_TO_SHELF),
                     superstructure.carry());
 
                 coroutine.await(
-                    superstructure.outtakeHigh().withTimeout(Seconds.of(AUTO_OUTTAKE_SECONDS)));
+                    superstructure.outtakeUpper().withTimeout(Seconds.of(AutonConstants.AUTO_OUTTAKE_S)));
 
                 coroutine.awaitAll(
-                    drive.followPath(SHELF_TO_STATION),
+                    robot.drive.followPath(swerve, SHELF_TO_STATION),
                     superstructure.moveToIntake());
               }
             })
         .named("Auto.StationShelfLoop");
-  }
   }
 }
   
