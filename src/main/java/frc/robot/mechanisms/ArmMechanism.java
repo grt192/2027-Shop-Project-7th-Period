@@ -65,6 +65,9 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Constants.ArmPivotConstants.MAX_ANGLE;
         ArmConfiguration.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
 
+        ArmConfiguration.SoftwareLimitSwitch.ReverseSoftLimitThreshold = Constants.ArmPivotConstants.MIN_ANGLE;
+        ArmConfiguration.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+
         /** cancoder configurin'*/
         /** cancoder configurin' */
 

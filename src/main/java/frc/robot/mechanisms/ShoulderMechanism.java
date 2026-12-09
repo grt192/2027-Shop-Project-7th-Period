@@ -65,6 +65,8 @@ public class ShoulderMechanism implements Mechanism {
         ShoulderConfiguration.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Constants.ShoulderPivotConstants.MAX_ANGLE;
         ShoulderConfiguration.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
 
+        ShoulderConfiguration.SoftwareLimitSwitch.ReverseSoftLimitThreshold = Constants.ShoulderPivotConstants.MIN_ANGLE;
+        ShoulderConfiguration.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         /** cancoder configurin'*/
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
