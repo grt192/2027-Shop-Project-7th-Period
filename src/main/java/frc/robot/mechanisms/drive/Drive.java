@@ -345,16 +345,23 @@ public class Drive implements Mechanism {
   return followPath(swerve, () -> loadPath(pathName), "Path." + pathName);
 }
 
-/** loading path from generated ones */
-  public static PathPlannerPath loadPath(String pathName) {
-    try {
-      return PathPlannerPath.fromPathFile(pathName);
-    } catch (Exception e) {
-      DriverStationErrors.reportError(
-          "Failed to load path " + pathName + ": " + e.getMessage(), false);
-      return null;
+/** loading path from generated ones
+ * flip flip if red alliance
+ */
+public static PathPlannerPath loadPath(String pathName) {
+  try {
+    PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+    if (isRedAlliance()) {
+      path = path.flipPath();
     }
+    path.preventFlipping = true;
+    return path;
+  } catch (Exception e) {
+    DriverStationErrors.reportError(
+        "Failed to load path " + pathName + ": " + e.getMessage(), false);
+    return null;
   }
+}
 
   public static Command driveToPose(frc.robot.mechanisms.drive.Drive swerve,
       Supplier<Pose2d> blueAllianceTarget,String name) {
@@ -390,8 +397,7 @@ public class Drive implements Mechanism {
                     new GoalEndState(0.0, target.getRotation()));
             straightPath.preventFlipping = true;
             coroutine.await(followPath(swerve, () -> straightPath, name + ".FollowPath"));
-      
-            swerve.stop();
+    
           })
       .whenCanceled(swerve::stop)
       .named(name);
