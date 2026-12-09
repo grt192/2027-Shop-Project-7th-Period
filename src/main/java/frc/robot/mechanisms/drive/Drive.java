@@ -271,6 +271,7 @@ public class Drive implements Mechanism {
           frc.robot.constants.DriveConstants.MAX_LINEAR_SPEED_MPS,
           AutonConstants.WHEEL_COF,
           DCMotor.getKrakenX60Foc(1),
+          frc.robot.constants.AutonConstants.GEARBOX_RATIO,
           frc.robot.constants.DriveConstants.Drive.SUPPLY_CURRENT_LIMIT_AMPS,
           1),
         frc.robot.constants.DriveConstants.MODULE_TRANSLATIONS);
