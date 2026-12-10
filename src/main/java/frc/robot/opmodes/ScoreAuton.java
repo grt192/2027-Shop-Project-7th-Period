@@ -43,8 +43,8 @@ public class ScoreAuton implements OpMode {
             coroutine -> {
               /** from start to station */
               var startPath = Drive.loadPath(START_TO_STATION);
-              coroutine.awaitAll(robot.drive.followPath(swerve, START_TO_STATION),
-                  superstructure.moveToIntake());
+              coroutine.awaitAll(robot.drive.followPath(START_TO_STATION),
+                  superstructure.moveToIntake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
 
               /** loop de loop
                 intakes, then carries, then goes to shelf, outtakes high, goes to intake then repeats
@@ -55,14 +55,14 @@ public class ScoreAuton implements OpMode {
                     superstructure.intake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
 
                 coroutine.awaitAll(
-                    robot.drive.followPath(swerve, STATION_TO_SHELF),
+                    robot.drive.followPath(STATION_TO_SHELF),
                     superstructure.carry());
 
                 coroutine.await(
                     superstructure.outtakeUpper().withTimeout(Seconds.of(AutonConstants.AUTO_OUTTAKE_S)));
 
                 coroutine.awaitAll(
-                    robot.drive.followPath(swerve, SHELF_TO_STATION),
+                    robot.drive.followPath(SHELF_TO_STATION),
                     superstructure.moveToIntake());
               }
             })
