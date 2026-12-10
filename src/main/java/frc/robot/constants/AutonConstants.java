@@ -4,6 +4,7 @@ public class AutonConstants {
     /** timing purposes */
     public static final double AUTO_INTAKE_S = 1;
     public static final double AUTO_OUTTAKE_S = 1;
+    public static final double AUTO_CARRY_S = 1;
 
     /** robot parameters n stuff */
     public static final double ROBOT_MASS_KG = 1;

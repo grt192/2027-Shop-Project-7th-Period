@@ -7,9 +7,7 @@ package frc.robot.opmodes;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Trigger;
 import org.wpilib.driverstation.RobotState;
-import org.wpilib.math.geometry.Pose2d;
 import static org.wpilib.units.Units.Seconds;
-import org.wpilib.units.measure.Time;
 import org.wpilib.opmode.Autonomous;
 import org.wpilib.opmode.OpMode;
 
@@ -58,14 +56,14 @@ public class ScoreAuton implements OpMode {
 
                     coroutine.awaitAll(
                         robot.drive.followPath(STATION_TO_SHELF),
-                        superstructure.carry());
+                        superstructure.carry().withTimeout(Seconds.of(AutonConstants.AUTO_CARRY_S)));
 
                     coroutine.await(
                         superstructure.outtakeUpper().withTimeout(Seconds.of(AutonConstants.AUTO_OUTTAKE_S)));
 
                     coroutine.awaitAll(
                         robot.drive.followPath(SHELF_TO_STATION),
-                        superstructure.moveToIntake());
+                        superstructure.moveToIntake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
                 }
             })
             .named("Auto.StationShelfLoop");
