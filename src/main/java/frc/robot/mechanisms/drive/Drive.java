@@ -375,6 +375,16 @@ public class Drive implements Mechanism {
         }
     }
 
+    public void resetToPathStart(String pathName) {
+        PathPlannerPath path = loadPath(pathName);
+
+        if (path == null) {
+            return;
+        }
+
+        path.getStartingHolonomicPose().ifPresent(this::setPose);
+    }
+
     public Command driveToPose(Supplier<Pose2d> blueAllianceTarget, String name) {
 
         return run(coroutine -> {

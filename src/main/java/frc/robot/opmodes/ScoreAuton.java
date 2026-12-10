@@ -42,7 +42,8 @@ public class ScoreAuton implements OpMode {
         return Command.noRequirements(
             coroutine -> {
                 /** from start to station */
-                var startPath = Drive.loadPath(START_TO_STATION);
+                /** tell odometry the robot is sitting at the start of the first path */
+                swerve.resetToPathStart(START_TO_STATION);
                 coroutine.awaitAll(robot.drive.followPath(START_TO_STATION),
                     superstructure.moveToIntake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
 
