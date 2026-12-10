@@ -3,6 +3,7 @@ plugins {
     id "application"
     id "org.wpilib.GradleRIO" version "2027.0.0-alpha-8"
     id "com.peterabeles.gversion" version "1.10"
+    id "com.diffplug.spotless" version "7.0.2"
 }
 
 java {
@@ -123,4 +124,13 @@ gversion {
     dateFormat   = "yyyy-MM-dd HH:mm:ss z"
     timeZone     = "America/Los_Angeles"
     indent       = "    "
+
+// Auto-format code on build using Eclipse formatter
+spotless {
+    java {
+        eclipse().configFile('config/dev/eclipse_java_formatter_config.xml')
+        target 'src/**/*.java'
+    }
+}
+compileJava.dependsOn spotlessApply
 }
