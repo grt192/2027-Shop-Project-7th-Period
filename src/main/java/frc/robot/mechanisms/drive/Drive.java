@@ -347,7 +347,7 @@ public class Drive implements Mechanism {
 }
 
 /**overload, takes in path name and makes the robot follow path*/
-  public Command followPath(Drive swerve, String pathName) {
+  public Command followPath(String pathName) { 
   return followPath(() -> loadPath(pathName), "Path." + pathName);
 }
 
