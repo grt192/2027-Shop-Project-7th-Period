@@ -6,7 +6,6 @@ package frc.robot;
 
 import com.ctre.phoenix6.SignalLogger;
 
-import frc.robot.constants.BuildConstants;
 import frc.robot.constants.Constants;
 import frc.robot.constants.DriveConstants;
 import frc.robot.constants.RobotConstants;
@@ -35,8 +34,8 @@ import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.system.Timer;
 
 public class Robot extends LoggedOpModeRobot {
-    public final CommandXboxController driverController =
-        new CommandXboxController(Constants.OperatorConstants.K_DRIVER_CONTROLLER_PORT);
+    public final CommandXboxController driverController = new CommandXboxController(
+            Constants.OperatorConstants.K_DRIVER_CONTROLLER_PORT);
     public final Superstructure superstructure;
     public final Drive drive;
     public final Vision vision;
@@ -51,12 +50,12 @@ public class Robot extends LoggedOpModeRobot {
         Logger.recordMetadata("GitDate", BuildConstants.GIT_DATE);
         Logger.recordMetadata("GitBranch", BuildConstants.GIT_BRANCH);
         Logger.recordMetadata(
-            "GitDirty",
-            switch (BuildConstants.DIRTY) {
-                case 0 -> "All changes committed";
-                case 1 -> "Uncommitted changes";
-                default -> "Unknown";
-            });
+                "GitDirty",
+                switch (BuildConstants.DIRTY) {
+                    case 0 -> "All changes committed";
+                    case 1 -> "Uncommitted changes";
+                    default -> "Unknown";
+                });
 
         switch (RobotConstants.CURRENT_MODE) {
             case REAL -> {
@@ -68,7 +67,8 @@ public class Robot extends LoggedOpModeRobot {
                 setUseTiming(false);
                 String logPath = LogFileUtil.findReplayLog();
                 Logger.setReplaySource(new WPILOGReader(logPath));
-                Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_replayed"), AdvantageScopeOpenBehavior.AUTO));
+                Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_replayed"),
+                        AdvantageScopeOpenBehavior.AUTO));
             }
         }
 
@@ -80,40 +80,49 @@ public class Robot extends LoggedOpModeRobot {
         switch (RobotConstants.CURRENT_MODE) {
             case REAL -> {
                 drive = new Drive(
-                    new GyroIOPigeon2(),
-                    new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[0]),
-                    new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[1]),
-                    new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[2]),
-                    new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[3]));
+                        new GyroIOPigeon2(),
+                        new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[0]),
+                        new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[1]),
+                        new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[2]),
+                        new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[3]));
                 vision = createVision(
-                    new VisionIOPhoton(VisionConstants.CAMERA_CONFIG_1),
-                    new VisionIOPhoton(VisionConstants.CAMERA_CONFIG_2),
-                    new VisionIOPhoton(VisionConstants.CAMERA_CONFIG_3));
+                        new VisionIOPhoton(VisionConstants.CAMERA_CONFIG_1),
+                        new VisionIOPhoton(VisionConstants.CAMERA_CONFIG_2),
+                        new VisionIOPhoton(VisionConstants.CAMERA_CONFIG_3));
             }
             default -> {
                 drive = new Drive(
-                    new GyroIO() {},
-                    new ModuleIO() {},
-                    new ModuleIO() {},
-                    new ModuleIO() {},
-                    new ModuleIO() {});
-                vision = createVision(new VisionIO() {}, new VisionIO() {}, new VisionIO() {});
+                        new GyroIO() {
+                        },
+                        new ModuleIO() {
+                        },
+                        new ModuleIO() {
+                        },
+                        new ModuleIO() {
+                        },
+                        new ModuleIO() {
+                        });
+                vision = createVision(new VisionIO() {
+                }, new VisionIO() {
+                }, new VisionIO() {
+                });
             }
         }
         drive.setPoseResetListener(pose -> vision.resetHeading(Timer.getTimestamp(), pose.getRotation()));
 
         superstructure.setDefaultCommand(superstructure.carry());
-        // stand still unless an opmode says otherwise (joystick drive is set in DefaultTeleOp)
+        // stand still unless an opmode says otherwise (joystick drive is set in
+        // DefaultTeleOp)
         drive.setDefaultCommand(drive.stopCommand());
     }
 
     private Vision createVision(VisionIO io1, VisionIO io2, VisionIO io3) {
         return new Vision(
-            drive::addVisionMeasurement,
-            drive::getRotation,
-            new VisionCamera(io1, VisionConstants.CAMERA_CONFIG_1),
-            new VisionCamera(io2, VisionConstants.CAMERA_CONFIG_2),
-            new VisionCamera(io3, VisionConstants.CAMERA_CONFIG_3));
+                drive::addVisionMeasurement,
+                drive::getRotation,
+                new VisionCamera(io1, VisionConstants.CAMERA_CONFIG_1),
+                new VisionCamera(io2, VisionConstants.CAMERA_CONFIG_2),
+                new VisionCamera(io3, VisionConstants.CAMERA_CONFIG_3));
     }
 
     @Override
