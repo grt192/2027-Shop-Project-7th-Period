@@ -348,7 +348,8 @@ public class Drive implements Mechanism {
 
 /**overload, takes in path name and makes the robot follow path*/
   public Command followPath(String pathName) { 
-  return followPath(() -> loadPath(pathName), "Path." + pathName);
+    var path = loadPath(pathName);
+  return followPath(() -> path, "Path." + pathName);
 }
 
 /** loading path from generated ones
