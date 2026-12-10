@@ -15,5 +15,5 @@ public final class BuildConstants {
     public static final long BUILD_UNIX_TIME = 1796776971881L;
     public static final int DIRTY = 1;
 
-    private BuildConstants(){}
+    private BuildConstants() {}
 }

@@ -20,56 +20,54 @@ import frc.robot.mechanisms.drive.Drive;
 @Autonomous
 
 public class ScoreAuton implements OpMode {
-  private final Trigger enabled = new Trigger(RobotState::isEnabled);
+    private final Trigger enabled = new Trigger(RobotState::isEnabled);
 
-  private static final String START_TO_STATION = "StartToHPS";
-  private static final String STATION_TO_SHELF = "HPSToShelf";
-  private static final String SHELF_TO_STATION = "ShelfToHPS";
+    private static final String START_TO_STATION = "StartToHPS";
+    private static final String STATION_TO_SHELF = "HPSToShelf";
+    private static final String SHELF_TO_STATION = "ShelfToHPS";
 
 
-   public ScoreAuton(Robot robot) {
-      Drive.loadPath(START_TO_STATION);
-      Drive.loadPath(STATION_TO_SHELF);
-      Drive.loadPath(SHELF_TO_STATION);
+    public ScoreAuton(Robot robot) {
+        Drive.loadPath(START_TO_STATION);
+        Drive.loadPath(STATION_TO_SHELF);
+        Drive.loadPath(SHELF_TO_STATION);
 
-    enabled.onTrue(AutonLoop(robot));
-  }
+        enabled.onTrue(AutonLoop(robot));
+    }
 
-  public Command AutonLoop(Robot robot) {
-    var swerve = robot.drive;
-    var superstructure = robot.superstructure; 
+    public Command AutonLoop(Robot robot) {
+        var swerve = robot.drive;
+        var superstructure = robot.superstructure;
 
-    return Command.noRequirements(
+        return Command.noRequirements(
             coroutine -> {
-              /** from start to station */
-              var startPath = Drive.loadPath(START_TO_STATION);
-              coroutine.awaitAll(robot.drive.followPath(START_TO_STATION),
-                  superstructure.moveToIntake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
+                /** from start to station */
+                var startPath = Drive.loadPath(START_TO_STATION);
+                coroutine.awaitAll(robot.drive.followPath(START_TO_STATION),
+                    superstructure.moveToIntake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
 
-              /** loop de loop
-                intakes, then carries, then goes to shelf, outtakes high, goes to intake then repeats
-               */
+                /**
+                 * loop de loop
+                 * intakes, then carries, then goes to shelf, outtakes high, goes to intake then repeats
+                 */
 
-              while (true) {
-                coroutine.await(
-                    superstructure.intake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
+                while (true) {
+                    coroutine.await(
+                        superstructure.intake().withTimeout(Seconds.of(AutonConstants.AUTO_INTAKE_S)));
 
-                coroutine.awaitAll(
-                    robot.drive.followPath(STATION_TO_SHELF),
-                    superstructure.carry());
+                    coroutine.awaitAll(
+                        robot.drive.followPath(STATION_TO_SHELF),
+                        superstructure.carry());
 
-                coroutine.await(
-                    superstructure.outtakeUpper().withTimeout(Seconds.of(AutonConstants.AUTO_OUTTAKE_S)));
+                    coroutine.await(
+                        superstructure.outtakeUpper().withTimeout(Seconds.of(AutonConstants.AUTO_OUTTAKE_S)));
 
-                coroutine.awaitAll(
-                    robot.drive.followPath(SHELF_TO_STATION),
-                    superstructure.moveToIntake());
-              }
+                    coroutine.awaitAll(
+                        robot.drive.followPath(SHELF_TO_STATION),
+                        superstructure.moveToIntake());
+                }
             })
-        .named("Auto.StationShelfLoop");
-  }
+            .named("Auto.StationShelfLoop");
+    }
 }
-  
-
-
 

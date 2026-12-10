@@ -9,7 +9,7 @@ public class Superstructure implements Mechanism {
     private final ArmMechanism arm = new ArmMechanism();
     private final EndEffectorMechanism endEffector = new EndEffectorMechanism();
 
-   /** move to the intake position and spin the end effector in, until interrupted */
+    /** move to the intake position and spin the end effector in, until interrupted */
     public Command intake() {
         return run(coroutine -> {
             coroutine.awaitAll(shoulder.intakeBall(), arm.intakeBall(), endEffector.intakeBall());
@@ -27,8 +27,7 @@ public class Superstructure implements Mechanism {
     public Command outtakeLower() {
         return run(coroutine -> {
             coroutine.fork(shoulder.outtakeLowShelf(), arm.outtakeLowShelf());
-            coroutine.waitUntil(() ->
-                shoulder.atTargetAngle()
+            coroutine.waitUntil(() -> shoulder.atTargetAngle()
                 && arm.atTargetAngle());
             coroutine.await(endEffector.outtakeBall());
         }).named("Superstructure.OuttakeLower");
@@ -38,8 +37,7 @@ public class Superstructure implements Mechanism {
     public Command outtakeUpper() {
         return run(coroutine -> {
             coroutine.fork(shoulder.outtakeHighShelf(), arm.outtakeHighShelf());
-            coroutine.waitUntil(() ->
-                shoulder.atTargetAngle()
+            coroutine.waitUntil(() -> shoulder.atTargetAngle()
                 && arm.atTargetAngle());
             coroutine.await(endEffector.outtakeBall());
         }).named("Superstructure.OuttakeUpper");
@@ -59,11 +57,13 @@ public class Superstructure implements Mechanism {
 
             while (true) {
                 /** once the shoulder is at the intake position within tolerance */
-                coroutine.fork(shoulder.intakeBall()); coroutine.waitUntil(shoulder::atTargetAngle);
-              
+                coroutine.fork(shoulder.intakeBall());
+                coroutine.waitUntil(shoulder::atTargetAngle);
+
                 /** flips the boolean for next run so it alternates sehlves each time */
-                boolean highRun = useHighShelf; useHighShelf = !useHighShelf;
-                
+                boolean highRun = useHighShelf;
+                useHighShelf = !useHighShelf;
+
                 /** calls commands based on boolean state */
                 Command outtakeMove = highRun ? shoulder.outtakeHighShelf() : shoulder.outtakeLowShelf();
 
@@ -82,13 +82,11 @@ public class Superstructure implements Mechanism {
     public Command intakeGround() {
         return run(coroutine -> {
             coroutine.fork(shoulder.intakeGroundBall(), arm.intakeGroundBall());
-            coroutine.waitUntil(() ->
-                shoulder.atTargetAngle()
+            coroutine.waitUntil(() -> shoulder.atTargetAngle()
                 && arm.atTargetAngle());
             coroutine.await(endEffector.intakeBall());
         }).named("Superstructure.IntakeGround");
     }
 
 }
-
 

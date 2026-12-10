@@ -20,26 +20,26 @@ import org.wpilib.command3.NeedsNameBuilderStage;
 import org.wpilib.util.Alert;
 
 public class ArmMechanism implements Mechanism {
-    private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM,new CANBus());
+    private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM, new CANBus());
     private final CANcoder mArmEncoder = new CANcoder(Constants.ArmPivotConstants.CANCODER_ID, new CANBus());
 
     private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
-    
+
     private double targetPositionRot = 0.0;
-    private final double targetTolerance = Constants.ArmPivotConstants.ANGLE_TOLERANCE_ROT; 
-    
+    private final double targetTolerance = Constants.ArmPivotConstants.ANGLE_TOLERANCE_ROT;
+
     private final Alert cancoderConfigRefreshAlert = new Alert("arm-cancoder-refresh",
-    "failed to refresh arm CANcoder config", Alert.Level.HIGH);
+        "failed to refresh arm CANcoder config", Alert.Level.HIGH);
 
     public ArmMechanism() {
-        
+
         TalonFXConfiguration ArmConfiguration = new TalonFXConfiguration();
         ArmConfiguration.Feedback.SensorToMechanismRatio = Constants.ArmPivotConstants.GEAR_RATIO;
         /** the pivot needs brake -> when stopped, will stay in place rather than fall down */
         ArmConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
         /** tuned PID constants */
-    
+
         ArmConfiguration.Slot0.kP = Constants.ArmPivotConstants.KP;
         ArmConfiguration.Slot0.kI = Constants.ArmPivotConstants.KI;
         ArmConfiguration.Slot0.kD = Constants.ArmPivotConstants.KD;
@@ -48,7 +48,8 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.Slot0.kG = Constants.ArmPivotConstants.KG;
         ArmConfiguration.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
 
-        /** voltage limitin'
+        /**
+         * voltage limitin'
          * voltage = how much goes into motor, current = how much is drawn from battery
          * voltage limit is to prevent drawing too much current and burning out motor
          */
@@ -58,7 +59,7 @@ public class ArmMechanism implements Mechanism {
         /** current limitin */
         ArmConfiguration.CurrentLimits.StatorCurrentLimit = Constants.ArmPivotConstants.CURRENT_LIMIT;
         ArmConfiguration.CurrentLimits.StatorCurrentLimitEnable = true;
-        
+
         ArmConfiguration.CurrentLimits.SupplyCurrentLimit = Constants.ArmPivotConstants.SUPPLY_CURRENT_LIMIT;
         ArmConfiguration.CurrentLimits.SupplyCurrentLimitEnable = true;
 
@@ -68,11 +69,11 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.SoftwareLimitSwitch.ReverseSoftLimitThreshold = Constants.ArmPivotConstants.MIN_ANGLE;
         ArmConfiguration.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
 
-        /** cancoder configurin'*/
+        /** cancoder configurin' */
         /** cancoder configurin' */
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
-        var refreshStatus = mArmEncoder.getConfigurator().refresh(encoderConfig); 
+        var refreshStatus = mArmEncoder.getConfigurator().refresh(encoderConfig);
         cancoderConfigRefreshAlert.set(!refreshStatus.isOK());
 
         if (refreshStatus.isOK()) {
@@ -82,68 +83,71 @@ public class ArmMechanism implements Mechanism {
             encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
             encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = discontinuityRot;
 
-        mArmEncoder.getConfigurator().apply(encoderConfig);
-}
+            mArmEncoder.getConfigurator().apply(encoderConfig);
+        }
         ArmConfiguration.Feedback.FeedbackRemoteSensorID = mArmEncoder.getDeviceID();
         ArmConfiguration.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
-        
-        ArmConfiguration.Feedback.SensorToMechanismRatio = 1.0; 
+
+        ArmConfiguration.Feedback.SensorToMechanismRatio = 1.0;
         ArmConfiguration.Feedback.RotorToSensorRatio = Constants.ArmPivotConstants.GEAR_RATIO;
         /** apply configuration settings */
         mArmPivot.getConfigurator().apply(ArmConfiguration);
-}
+    }
 
 
- /** set the target angle, make sure its within limits so it's within bounds of max/min angle
-  * if outside of bounds, it'll just set at max or min depending on how off target is*/
+    /**
+     * set the target angle, make sure its within limits so it's within bounds of max/min angle
+     * if outside of bounds, it'll just set at max or min depending on how off target is
+     */
 
-private void setArmTargetAngleRot(double targetAngle) {
-    /** clamp voltage like before, but contiuously update same variable targetpositionrot */
+    private void setArmTargetAngleRot(double targetAngle) {
+        /** clamp voltage like before, but contiuously update same variable targetpositionrot */
         targetPositionRot = Math.max(Constants.ArmPivotConstants.MIN_ANGLE,
-        Math.min(targetAngle, Constants.ArmPivotConstants.MAX_ANGLE));
+            Math.min(targetAngle, Constants.ArmPivotConstants.MAX_ANGLE));
         mArmPivot.setControl(mrequest.withPosition(targetPositionRot));
-}
+    }
 
-public double getArmAngleRot() {
+    public double getArmAngleRot() {
         return mArmPivot.getPosition().getValueAsDouble();
-}
+    }
 
-public TalonFX returnArm()
-    {return mArmPivot; 
-}
+    public TalonFX returnArm() {
+        return mArmPivot;
+    }
 
-public boolean atTargetAngle() {
-    /** comapre the current angle with the target angle, continuously updated (prev reading of target) */
+    public boolean atTargetAngle() {
+        /** comapre the current angle with the target angle, continuously updated (prev reading of target) */
         double currentPosition = mArmPivot.getPosition().getValueAsDouble();
         return Math.abs(currentPosition - targetPositionRot) < targetTolerance;
-}
+    }
 
-private NeedsNameBuilderStage holdArmAngle(double targetAngle) {
-    return run(coroutine -> {setArmTargetAngleRot(targetAngle);
-        coroutine.park(); });
-}
+    private NeedsNameBuilderStage holdArmAngle(double targetAngle) {
+        return run(coroutine -> {
+            setArmTargetAngleRot(targetAngle);
+            coroutine.park();
+        });
+    }
 
-/** COMMAND FACTORIES! all intake, outtake, and carry commands*/
-public Command intakeBall() {
-    return holdArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE).named("Superstructure.Arm.IntakeBall");
-}
+    /** COMMAND FACTORIES! all intake, outtake, and carry commands */
+    public Command intakeBall() {
+        return holdArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE).named("Superstructure.Arm.IntakeBall");
+    }
 
-public Command intakeGroundBall() {
-    return holdArmAngle(Constants.PresetConstants.ARM_GROUND_INTAKE_ANGLE).named("Superstructure.Arm.IntakeGroundBall");
-}
+    public Command intakeGroundBall() {
+        return holdArmAngle(Constants.PresetConstants.ARM_GROUND_INTAKE_ANGLE).named("Superstructure.Arm.IntakeGroundBall");
+    }
 
-public Command outtakeHighShelf() {
-    return holdArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeHigh");
-}
+    public Command outtakeHighShelf() {
+        return holdArmAngle(Constants.PresetConstants.ARM_HIGH_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeHigh");
+    }
 
-public Command outtakeLowShelf() {
-    return holdArmAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeLow");
-}
+    public Command outtakeLowShelf() {
+        return holdArmAngle(Constants.PresetConstants.ARM_LOW_OUTTAKE_ANGLE).named("Superstructure.Arm.OuttakeLow");
+    }
 
-public Command carryBall() {
-    return holdArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE).named("Superstructure.Arm.Carry");
-}
+    public Command carryBall() {
+        return holdArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE).named("Superstructure.Arm.Carry");
+    }
 
-public void periodic() {
-}
+    public void periodic() {}
 }

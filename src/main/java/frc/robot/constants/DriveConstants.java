@@ -23,10 +23,10 @@ public final class DriveConstants {
     public static final double X_LOCK_DELAY_SECS = 3.0;
 
     public static final Translation2d[] MODULE_TRANSLATIONS = {
-        new Translation2d(TRACK_WIDTH_X_METERS / 2.0, TRACK_WIDTH_Y_METERS / 2.0),
-        new Translation2d(TRACK_WIDTH_X_METERS / 2.0, -TRACK_WIDTH_Y_METERS / 2.0),
-        new Translation2d(-TRACK_WIDTH_X_METERS / 2.0, TRACK_WIDTH_Y_METERS / 2.0),
-        new Translation2d(-TRACK_WIDTH_X_METERS / 2.0, -TRACK_WIDTH_Y_METERS / 2.0)
+            new Translation2d(TRACK_WIDTH_X_METERS / 2.0, TRACK_WIDTH_Y_METERS / 2.0),
+            new Translation2d(TRACK_WIDTH_X_METERS / 2.0, -TRACK_WIDTH_Y_METERS / 2.0),
+            new Translation2d(-TRACK_WIDTH_X_METERS / 2.0, TRACK_WIDTH_Y_METERS / 2.0),
+            new Translation2d(-TRACK_WIDTH_X_METERS / 2.0, -TRACK_WIDTH_Y_METERS / 2.0)
     };
 
     public static final class Drive {
@@ -64,9 +64,9 @@ public final class DriveConstants {
         boolean encoderInverted) {}
 
     public static final ModuleConfig[] MODULE_CONFIGS = {
-        new ModuleConfig("FL", CANPort.CAN_S0, 0, 1, 8, true, false),
-        new ModuleConfig("FR", CANPort.CAN_S0, 2, 3, 9, true, false),
-        new ModuleConfig("BL", CANPort.CAN_S1, 4, 5, 10, true, false),
-        new ModuleConfig("BR", CANPort.CAN_S1, 6, 7, 11, true, false),
+            new ModuleConfig("FL", CANPort.CAN_S0, 0, 1, 8, true, false),
+            new ModuleConfig("FR", CANPort.CAN_S0, 2, 3, 9, true, false),
+            new ModuleConfig("BL", CANPort.CAN_S1, 4, 5, 10, true, false),
+            new ModuleConfig("BR", CANPort.CAN_S1, 6, 7, 11, true, false),
     };
 }
