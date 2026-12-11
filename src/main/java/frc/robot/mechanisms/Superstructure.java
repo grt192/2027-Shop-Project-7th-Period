@@ -36,7 +36,7 @@ public class Superstructure implements Mechanism {
         return run(coroutine -> {
             coroutine.fork(shoulder.outtakeLowShelf(), arm.outtakeLowShelf());
             coroutine.waitUntil(() -> shoulder.atTargetAngle()
-                    && arm.atTargetAngle());
+                && arm.atTargetAngle());
             coroutine.await(endEffector.outtakeBall());
         }).named("Superstructure.OuttakeLower");
     }
@@ -49,7 +49,7 @@ public class Superstructure implements Mechanism {
         return run(coroutine -> {
             coroutine.fork(shoulder.outtakeHighShelf(), arm.outtakeHighShelf());
             coroutine.waitUntil(() -> shoulder.atTargetAngle()
-                    && arm.atTargetAngle());
+                && arm.atTargetAngle());
             coroutine.await(endEffector.outtakeBall());
         }).named("Superstructure.OuttakeUpper");
     }
@@ -74,7 +74,7 @@ public class Superstructure implements Mechanism {
         return run(coroutine -> {
             coroutine.fork(shoulder.intakeGroundBall(), arm.intakeGroundBall());
             coroutine.waitUntil(() -> shoulder.atTargetAngle()
-                    && arm.atTargetAngle());
+                && arm.atTargetAngle());
             coroutine.await(endEffector.intakeBall());
         }).named("Superstructure.IntakeGround");
     }

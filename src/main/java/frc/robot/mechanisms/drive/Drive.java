@@ -130,7 +130,8 @@ public class Drive implements Mechanism {
         SwerveModuleVelocity[] setpoints = new SwerveModuleVelocity[4];
         SwerveModuleVelocity[] optimized = new SwerveModuleVelocity[4];
         for (int i = 0; i < 4; i++) {
-            setpoints[i] = new SwerveModuleVelocity(0.0, DriveConstants.MODULE_TRANSLATIONS[i].getAngle().orElse(Rotation2d.ZERO));
+            setpoints[i] = new SwerveModuleVelocity(0.0,
+                DriveConstants.MODULE_TRANSLATIONS[i].getAngle().orElse(Rotation2d.ZERO));
             optimized[i] = modules[i].runSetpoint(setpoints[i]);
         }
         Logger.recordOutput("Drive/SetpointStates", setpoints);
@@ -271,21 +272,19 @@ public class Drive implements Mechanism {
         AutonConstants.ROBOT_MASS_KG,
         AutonConstants.ROBOT_MOI,
         new ModuleConfig(
-            frc.robot.constants.DriveConstants.WHEEL_RADIUS_METERS,
-            frc.robot.constants.DriveConstants.MAX_LINEAR_SPEED_MPS,
+            DriveConstants.WHEEL_RADIUS_METERS,
+            DriveConstants.MAX_LINEAR_SPEED_MPS,
             AutonConstants.WHEEL_COF,
             DCMotor.getKrakenX60Foc(1),
-            frc.robot.constants.AutonConstants.GEARBOX_RATIO,
-            frc.robot.constants.DriveConstants.Drive.SUPPLY_CURRENT_LIMIT_AMPS,
+            DriveConstants.Drive.GEAR_REDUCTION,
+            DriveConstants.Drive.SUPPLY_CURRENT_LIMIT_AMPS,
             1),
         frc.robot.constants.DriveConstants.MODULE_TRANSLATIONS);
 
-
     /** PID controller used to track PathPlanner-generated trajectories. */
-    private static final PPHolonomicDriveController controller =
-        new PPHolonomicDriveController(
-            new PIDConstants(AutonConstants.TRANSLATION_KP, 0.0, 0.0),
-            new PIDConstants(AutonConstants.ROTATION_KP, 0.0, 0.0));
+    private static final PPHolonomicDriveController controller = new PPHolonomicDriveController(
+        new PIDConstants(AutonConstants.TRANSLATION_KP, 0.0, 0.0),
+        new PIDConstants(AutonConstants.ROTATION_KP, 0.0, 0.0));
 
     /**
      * all flipping/alliance stuff happens here
@@ -307,7 +306,8 @@ public class Drive implements Mechanism {
 
     /**
      * 2a.) get basic followPath command
-     * 2b.) get path file from PathPlanner and make an overload that follows a path by name
+     * 2b.) get path file from PathPlanner and make an overload that follows a path
+     * by name
      * 2c.) alliance flipping
      * 2d.) drive to pose (go from current location to another part of field)
      */
@@ -323,7 +323,8 @@ public class Drive implements Mechanism {
                 }
 
                 /** generate the trajectory */
-                var generatedTrajectory = path.generateTrajectory(getChassisVelocities(), getRotation(), robotConfig);
+                var generatedTrajectory = path.generateTrajectory(getChassisVelocities(), getRotation(),
+                    robotConfig);
                 controller.reset(getPose(), getChassisVelocities());
 
                 /** get starting and total duration epxected */
@@ -336,10 +337,10 @@ public class Drive implements Mechanism {
                     var targetState = generatedTrajectory.sample(elapsed);
                     /**
                      * check, constantly recalcualate swerve as needed
-                     * yield so that other commands can run, but this will keep running until the path is completed
+                     * yield so that other commands can run, but this will keep running until the
+                     * path is completed
                      */
-                    ChassisVelocities speeds =
-                        controller.calculateRobotRelativeSpeeds(getPose(), targetState);
+                    ChassisVelocities speeds = controller.calculateRobotRelativeSpeeds(getPose(), targetState);
                     runVelocity(speeds);
                     coroutine.yield();
                 }
@@ -393,30 +394,32 @@ public class Drive implements Mechanism {
             Pose2d target = flipForAlliance(blueAllianceTarget.get());
 
             /** already within tolerance then skip driving */
-            if (start.getTranslation().getDistance(target.getTranslation()) < AutonConstants.POSE_TOLERANCE_IN * 0.0254) {
+            if (start.getTranslation().getDistance(target.getTranslation()) < AutonConstants.POSE_TOLERANCE_IN
+                * 0.0254) {
                 stop();
                 return;
             }
 
-            /** calculate the vector that needs to be traveled to get to target from current/initial point */
+            /**
+             * calculate the vector that needs to be traveled to get to target from
+             * current/initial point
+             */
             double dx = target.getX() - start.getX();
             double dy = target.getY() - start.getY();
             Rotation2d travelAngle = new Rotation2d(dx, dy);
 
             /** the two waypoints (end, current) in the pathplanner fror path */
-            List<Waypoint> waypoints =
-                PathPlannerPath.waypointsFromPoses(
-                    new Pose2d(start.getTranslation(), travelAngle),
-                    new Pose2d(target.getTranslation(), travelAngle));
+            List<Waypoint> waypoints = PathPlannerPath.waypointsFromPoses(
+                new Pose2d(start.getTranslation(), travelAngle),
+                new Pose2d(target.getTranslation(), travelAngle));
 
             /** ayy we creating a path from these points */
-            PathPlannerPath straightPath =
-                new PathPlannerPath(
-                    waypoints,
-                    defaultConstraints,
-                    /** create */
-                    new IdealStartingState(0.0, start.getRotation()),
-                    new GoalEndState(0.0, target.getRotation()));
+            PathPlannerPath straightPath = new PathPlannerPath(
+                waypoints,
+                defaultConstraints,
+                /** create */
+                new IdealStartingState(0.0, start.getRotation()),
+                new GoalEndState(0.0, target.getRotation()));
             straightPath.preventFlipping = true;
             coroutine.await(followPath(() -> straightPath, name + ".FollowPath"));
         })
