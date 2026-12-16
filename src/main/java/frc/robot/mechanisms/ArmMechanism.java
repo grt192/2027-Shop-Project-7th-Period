@@ -70,7 +70,6 @@ public class ArmMechanism implements Mechanism {
         ArmConfiguration.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
 
         /** cancoder configurin' */
-        /** cancoder configurin' */
 
         CANcoderConfiguration encoderConfig = new CANcoderConfiguration();
         var refreshStatus = mArmEncoder.getConfigurator().refresh(encoderConfig);
