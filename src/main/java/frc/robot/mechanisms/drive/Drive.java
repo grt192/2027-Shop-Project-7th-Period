@@ -346,8 +346,8 @@ public class Drive implements Mechanism {
 
                 stop();
             })
-                .whenCanceled(this::stop)
-                .named(name);
+            .whenCanceled(this::stop)
+            .named(name);
     }
 
     /** overload, takes in path name and makes the robot follow path */
