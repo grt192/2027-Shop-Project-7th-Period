@@ -4,6 +4,8 @@
 
 package frc.robot.constants;
 
+import com.ctre.phoenix6.signals.InvertedValue;
+
 public final class Constants {
     public static class OperatorConstants {
         public static final int K_DRIVER_CONTROLLER_PORT = 0;
@@ -29,6 +31,8 @@ public final class Constants {
         public static final double VOLTAGE_LIMIT = 13;
         public static final double CURRENT_LIMIT = 70;
         public static final double SUPPLY_CURRENT_LIMIT = 80;
+        public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
+
     }
 
     public static class ArmPivotConstants {
@@ -52,6 +56,8 @@ public final class Constants {
         public static final double VOLTAGE_LIMIT = 13;
         public static final double CURRENT_LIMIT = 70;
         public static final double SUPPLY_CURRENT_LIMIT = 80;
+        public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
+
 
     }
 
@@ -61,6 +67,8 @@ public final class Constants {
         public static final double RPS_TOLERANCE = 1;
 
         public static final double MAX_VOLTAGE = 13;
+        public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
+
 
     }
 
