@@ -1,7 +1,7 @@
 package frc.robot.mechanisms;
 
 import org.wpilib.command3.Mechanism;
-
+import org.wpilib.command3.NeedsNameBuilderStage;
 import org.wpilib.command3.Command;
 
 public class Superstructure implements Mechanism {
@@ -70,13 +70,30 @@ public class Superstructure implements Mechanism {
         }).named("Superstructure.MoveToIntake");
     }
 
-    public Command intakeGround() {
+    /**
+     * public Command intakeGround() {
+     * return run(coroutine -> {
+     * coroutine.fork(shoulder.intakeGroundBall(), arm.intakeGroundBall());
+     * coroutine.waitUntil(() -> shoulder.atTargetAngle()
+     * && arm.atTargetAngle());
+     * coroutine.await(endEffector.intakeBall());
+     * }).named("Superstructure.IntakeGround");
+     * }
+     */
+
+    private NeedsNameBuilderStage safeMove(Command shoulderCommand, Command armCommand) {
         return run(coroutine -> {
-            coroutine.fork(shoulder.intakeGroundBall(), arm.intakeGroundBall());
-            coroutine.waitUntil(() -> shoulder.atTargetAngle()
-                && arm.atTargetAngle());
-            coroutine.await(endEffector.intakeBall());
-        }).named("Superstructure.IntakeGround");
+            if (shoulder.isShoulderSafe()) {
+                coroutine.awaitAll(shoulderCommand, armCommand);
+            } else {
+                coroutine.await(armCommand);
+                coroutine.await(shoulderCommand);
+            }
+        });
     }
 
+    public Command safeCarry() {
+        return safeMove(shoulder.carryBall(), arm.carryBall())
+            .named("Superstructure.SafeCarry");
+    }
 }

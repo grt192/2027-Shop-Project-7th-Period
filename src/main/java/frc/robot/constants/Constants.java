@@ -88,6 +88,9 @@ public final class Constants {
         public static final double SHOULDER_GROUND_INTAKE_ANGLE = 1;
         public static final double ARM_GROUND_INTAKE_ANGLE = 1;
 
+        /** safe range of arm motion */
+        public static final double SHOULDER_SAFE_MIN_ANGLE = 1;
+
     }
 
     public static class FieldConstants {

@@ -37,7 +37,7 @@ public class ShoulderMechanism implements Mechanism {
     private final Alert cancoderConfigRefreshAlert = new Alert("shoulder-cancoder-refresh",
         "failed to refresh shoulder CANcoder config", Alert.Level.HIGH);
 
-    public ShoulderMechanism(CANBus canBus) {
+    public ShoulderMechanism() {
 
         TalonFXConfiguration ShoulderConfiguration = new TalonFXConfiguration();
 
@@ -106,7 +106,7 @@ public class ShoulderMechanism implements Mechanism {
      * if outside of bounds, it'll just set at max or min depending on how off target is
      */
 
-    private void setShoulderTargetAngleRot(double targetAngle) {
+    public void setShoulderTargetAngleRot(double targetAngle) {
         targetPositionRot = Math.max(Constants.ShoulderPivotConstants.MIN_ANGLE,
             Math.min(targetAngle, Constants.ShoulderPivotConstants.MAX_ANGLE));
         mShoulderPivot.setControl(mRequest.withPosition(targetPositionRot));
@@ -133,6 +133,12 @@ public class ShoulderMechanism implements Mechanism {
         });
     }
 
+    /** if the shoulder is safe for arm full range of motion */
+    public boolean isShoulderSafe() {
+        double currentShoulderRot = this.getShoulderAngleRot();
+
+        return currentShoulderRot >= Constants.PresetConstants.SHOULDER_SAFE_MIN_ANGLE;
+    }
 
     /** COMMAND FACTORIES! all intake, outtake, and carry commands */
     public Command intakeBall() {

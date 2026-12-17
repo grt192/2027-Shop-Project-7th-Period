@@ -103,7 +103,7 @@ public class ArmMechanism implements Mechanism {
      * if outside of bounds, it'll just set at max or min depending on how off target is
      */
 
-    private void setArmTargetAngleRot(double targetAngle) {
+    public void setArmTargetAngleRot(double targetAngle) {
         /** clamp voltage like before, but contiuously update same variable targetpositionrot */
         targetPositionRot = Math.max(Constants.ArmPivotConstants.MIN_ANGLE,
             Math.min(targetAngle, Constants.ArmPivotConstants.MAX_ANGLE));
