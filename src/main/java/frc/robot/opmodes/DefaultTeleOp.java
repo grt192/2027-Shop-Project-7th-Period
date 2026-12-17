@@ -21,6 +21,6 @@ public class DefaultTeleOp implements OpMode {
         robot.driverController.rightBumper().whileTrue(robot.superstructure.activeCarry());
         robot.driverController.leftBumper().whileTrue(robot.superstructure.carry());
 
-        robot.driverController.menu().onTrue(robot.drive.resetDriverHeadingCommand());
+        /** robot.driverController.menu().onTrue(robot.drive.resetDriverHeadingCommand()); */
     }
 }

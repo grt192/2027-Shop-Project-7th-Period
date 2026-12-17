@@ -30,12 +30,12 @@ import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter.AdvantageScopeOpenBehavior;
 import org.wpilib.command3.Scheduler;
-import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.system.Timer;
+import org.wpilib.command3.button.CommandGamepad;
 
 public class Robot extends LoggedOpModeRobot {
-    public final CommandXboxController driverController = new CommandXboxController(
-        Constants.OperatorConstants.K_DRIVER_CONTROLLER_PORT);
+    public final CommandGamepad driverController = new CommandGamepad(Constants.OperatorConstants.K_DRIVER_CONTROLLER_PORT); // or your port constant
+
     public final Superstructure superstructure;
     public final Drive drive;
     public final Vision vision;
