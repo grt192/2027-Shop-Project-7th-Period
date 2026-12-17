@@ -2,6 +2,7 @@ package frc.robot.mechanisms;
 
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.NeedsNameBuilderStage;
+import java.util.function.BooleanSupplier;
 import org.wpilib.command3.Command;
 
 public class Superstructure implements Mechanism {
@@ -18,14 +19,31 @@ public class Superstructure implements Mechanism {
         }).named("Superstructure.Intake");
     }
 
-    /**
-     * move to the carry position, until interrupted. interrupting intake/outtake
-     * already stops the end effector
-     */
-    public Command carry() {
+    private NeedsNameBuilderStage carryWithRollers(BooleanSupplier activateRollers) {
         return run(coroutine -> {
-            coroutine.awaitAll(shoulder.carryBall(), arm.carryBall());
-        }).named("Superstructure.Carry");
+            coroutine.fork(shoulder.carryBall(), arm.carryBall());
+
+            while (true) {
+                boolean rollersOn = activateRollers.getAsBoolean();
+                Command rollerCommand = rollersOn ? endEffector.intakeBall() : endEffector.carryBall();
+
+                coroutine.await(
+                    rollerCommand.until(() -> activateRollers.getAsBoolean() != rollersOn)
+                        .named(rollersOn ? "Superstructure.Carry.RollersOn" : "Superstructure.Carry.RollersOff"));
+            }
+        });
+    }
+
+    public Command carry(BooleanSupplier activateRollers) {
+        return carryWithRollers(activateRollers).named("Superstructure.Carry");
+    }
+
+    public Command passiveCarry() {
+        return carryWithRollers(() -> false).named("Superstructure.PassiveCarry");
+    }
+
+    public Command activeCarry() {
+        return carryWithRollers(() -> true).named("Superstructure.ActiveCarry");
     }
 
     /**
@@ -52,16 +70,6 @@ public class Superstructure implements Mechanism {
                 && arm.atTargetAngle());
             coroutine.await(endEffector.outtakeBall());
         }).named("Superstructure.OuttakeUpper");
-    }
-
-    /**
-     * move to the carry position and spin the end effector in to keep the ball in,
-     * until interrupted
-     */
-    public Command activeCarry() {
-        return run(coroutine -> {
-            coroutine.awaitAll(shoulder.carryBall(), arm.carryBall(), endEffector.intakeBall());
-        }).named("Superstructure.ActiveCarry");
     }
 
     public Command moveToIntake() {
