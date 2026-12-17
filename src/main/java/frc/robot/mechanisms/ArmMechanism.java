@@ -2,6 +2,7 @@ package frc.robot.mechanisms;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -9,7 +10,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 
 import frc.robot.constants.Constants;
-
+import frc.robot.constants.Constants.ArmPivotConstants;
+import frc.utils.LoggedTunableNumber;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -17,6 +19,7 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.NeedsNameBuilderStage;
+import org.wpilib.math.controller.ArmFeedforward;
 import org.wpilib.util.Alert;
 
 public class ArmMechanism implements Mechanism {
@@ -24,6 +27,21 @@ public class ArmMechanism implements Mechanism {
     private final CANcoder mArmEncoder = new CANcoder(Constants.ArmPivotConstants.CANCODER_ID, new CANBus());
 
     private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
+
+    private final LoggedTunableNumber kP = new LoggedTunableNumber("Arm/kP", ArmPivotConstants.KP);
+    private final LoggedTunableNumber kI = new LoggedTunableNumber("Arm/kI", ArmPivotConstants.KI);
+    private final LoggedTunableNumber kD = new LoggedTunableNumber("Arm/kD", ArmPivotConstants.KD);
+    private final LoggedTunableNumber kS = new LoggedTunableNumber("Arm/kS", ArmPivotConstants.KS);
+    private final LoggedTunableNumber kG = new LoggedTunableNumber("Arm/kG", ArmPivotConstants.KG);
+
+    private final LoggedTunableNumber.Watcher pidWatcher = LoggedTunableNumber.watch(kP, kI, kD);
+    private final LoggedTunableNumber.Watcher ffWatcher = LoggedTunableNumber.watch(kS, kG);
+
+    private final Slot0Configs pidConfigs = new Slot0Configs()
+        .withKP(kP.get())
+        .withKI(kI.get())
+        .withKD(kD.get());
+    private final ArmFeedforward feedforwardModel = new ArmFeedforward(kS.get(), kG.get(), 0.0);
 
     private double targetPositionRot = 0.0;
     private final double targetTolerance = Constants.ArmPivotConstants.ANGLE_TOLERANCE_ROT;
@@ -42,13 +60,7 @@ public class ArmMechanism implements Mechanism {
 
         /** tuned PID constants */
 
-        ArmConfiguration.Slot0.kP = Constants.ArmPivotConstants.KP;
-        ArmConfiguration.Slot0.kI = Constants.ArmPivotConstants.KI;
-        ArmConfiguration.Slot0.kD = Constants.ArmPivotConstants.KD;
-
-        ArmConfiguration.Slot0.kS = Constants.ArmPivotConstants.KS;
-        ArmConfiguration.Slot0.kG = Constants.ArmPivotConstants.KG;
-        ArmConfiguration.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
+        ArmConfiguration.Slot0 = pidConfigs;
 
         /**
          * voltage limitin'
@@ -129,6 +141,15 @@ public class ArmMechanism implements Mechanism {
         });
     }
 
+    /** if the arm is safe for shoulder full range of motion at input pos */
+    public static boolean isSafeArmPos(double armPosRot) {
+        return armPosRot >= Constants.PresetConstants.ARM_SAFE_MIN_ANGLE;
+    }
+
+    public boolean isArmAtSafePos() {
+        return isSafeArmPos(getArmAngleRot());
+    }
+
     /** COMMAND FACTORIES! all intake, outtake, and carry commands */
     public Command intakeBall() {
         return holdArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE).named("Superstructure.Arm.IntakeBall");
@@ -150,5 +171,14 @@ public class ArmMechanism implements Mechanism {
         return holdArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE).named("Superstructure.Arm.Carry");
     }
 
-    public void periodic() {}
+    public Command holdSafeAngle() {
+        return holdArmAngle(Constants.PresetConstants.ARM_SAFE_MIN_ANGLE).named("Superstructure.Arm.SafeAngle");
+    }
+
+    public void periodic() {
+        pidWatcher.ifChanged(
+            mArmPivot.getConfigurator().apply(
+                pidConfigs.withKP(kP.get())
+                    .withKI(kI.get())));
+    }
 }

@@ -1,26 +1,42 @@
 package frc.robot.opmodes;
 
+import org.wpilib.command3.Command;
+import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.opmode.*;
 
 import frc.robot.Robot;
+import frc.robot.mechanisms.Superstructure;
+import frc.robot.mechanisms.drive.Drive;
 
 @Teleop
 public class DefaultTeleOp implements OpMode {
+    private CommandGamepad controller;
+    private Superstructure superstructure;
+    private Drive drive;
+
+    private boolean activeCarryEnabled = false;
+
     public DefaultTeleOp(Robot robot) {
+        controller = robot.driverController;
+        superstructure = robot.superstructure;
+        drive = robot.drive;
+
         /** joystick drive only while teleop is selected: left stick = drive, right stick = turn */
-        robot.drive.setDefaultCommand(robot.drive.joystickDrive(
-            () -> -robot.driverController.getLeftY(),
-            () -> -robot.driverController.getLeftX(),
-            () -> -robot.driverController.getRightX()));
+        drive.setDefaultCommand(drive.joystickDrive(
+            () -> -controller.getLeftY(),
+            () -> -controller.getLeftX(),
+            () -> -controller.getRightX()));
 
-        robot.driverController.leftPaddle2().whileTrue(robot.superstructure.outtakeLower());
-        robot.driverController.rightTrigger().whileTrue(robot.superstructure.outtakeUpper());
-        robot.driverController.leftTrigger().whileTrue(robot.superstructure.intake());
+        superstructure.setDefaultCommand(superstructure.carry(() -> activeCarryEnabled));
 
-        /** in case we need to start spinning the wheels while carrying? maybe remove */
-        robot.driverController.rightBumper().whileTrue(robot.superstructure.activeCarry());
-        robot.driverController.leftBumper().whileTrue(robot.superstructure.carry());
+        controller.leftTrigger().whileTrue(superstructure.intake());
+        controller.rightTrigger().whileTrue(superstructure.outtakeUpper());
+        controller.rightBumper().whileTrue(superstructure.outtakeLower());
 
-        /** robot.driverController.menu().onTrue(robot.drive.resetDriverHeadingCommand()); */
+        controller.leftBumper().onTrue(Command.noRequirements((coroutine) -> {
+            activeCarryEnabled = !activeCarryEnabled;
+        }).named("teleop.toggleActiveCarry"));
+
+        /** controller.menu().onTrue(drive.resetDriverHeadingCommand()); */
     }
 }
