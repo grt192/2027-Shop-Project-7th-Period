@@ -271,14 +271,14 @@ public class Drive implements Mechanism {
         AutonConstants.ROBOT_MASS_KG,
         AutonConstants.ROBOT_MOI,
         new ModuleConfig(
-            frc.robot.constants.DriveConstants.WHEEL_RADIUS_METERS,
-            frc.robot.constants.DriveConstants.MAX_LINEAR_SPEED_MPS,
+            DriveConstants.WHEEL_RADIUS_METERS,
+            DriveConstants.MAX_LINEAR_SPEED_MPS,
             AutonConstants.WHEEL_COF,
             DCMotor.getKrakenX60Foc(1),
-            frc.robot.constants.AutonConstants.GEARBOX_RATIO,
-            frc.robot.constants.DriveConstants.Drive.SUPPLY_CURRENT_LIMIT_AMPS,
+            DriveConstants.Drive.GEAR_REDUCTION,
+            DriveConstants.Drive.SUPPLY_CURRENT_LIMIT_AMPS,
             1),
-        frc.robot.constants.DriveConstants.MODULE_TRANSLATIONS);
+        DriveConstants.MODULE_TRANSLATIONS);
 
 
     /** PID controller used to track PathPlanner-generated trajectories. */
