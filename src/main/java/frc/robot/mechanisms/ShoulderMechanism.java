@@ -131,11 +131,13 @@ public class ShoulderMechanism implements Mechanism {
         });
     }
 
-    /** if the shoulder is safe for arm full range of motion */
-    public boolean isShoulderSafe() {
-        double currentShoulderRot = this.getShoulderAngleRot();
+    /** if the shoulder is safe for arm full range of motion at input pos */
+    public static boolean isSafeShoulderPos(double shoulderPosRot) {
+        return shoulderPosRot >= Constants.PresetConstants.SHOULDER_SAFE_MIN_ANGLE;
+    }
 
-        return currentShoulderRot >= Constants.PresetConstants.SHOULDER_SAFE_MIN_ANGLE;
+    public boolean isShoulderAtSafePos() {
+        return isSafeShoulderPos(getShoulderAngleRot());
     }
 
     /** COMMAND FACTORIES! all intake, outtake, and carry commands */
@@ -157,6 +159,10 @@ public class ShoulderMechanism implements Mechanism {
 
     public Command carryBall() {
         return holdShoulderAngle(Constants.PresetConstants.SHOULDER_CARRY_ANGLE).named("Superstructure.Shoulder.Carry");
+    }
+
+    public Command holdSafeAngle() {
+        return holdShoulderAngle(Constants.PresetConstants.SHOULDER_SAFE_MIN_ANGLE).named("Superstructure.Shoulder.SafeAngle");
     }
 
 }

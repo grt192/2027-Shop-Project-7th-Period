@@ -98,6 +98,7 @@ public final class Constants {
 
         /** safe range of arm motion */
         public static final double SHOULDER_SAFE_MIN_ANGLE = 1;
+        public static final double ARM_SAFE_MIN_ANGLE = 1;
 
     }
 

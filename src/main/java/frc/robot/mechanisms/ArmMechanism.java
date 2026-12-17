@@ -129,6 +129,15 @@ public class ArmMechanism implements Mechanism {
         });
     }
 
+    /** if the arm is safe for shoulder full range of motion at input pos */
+    public static boolean isSafeArmPos(double armPosRot) {
+        return armPosRot >= Constants.PresetConstants.ARM_SAFE_MIN_ANGLE;
+    }
+
+    public boolean isArmAtSafePos() {
+        return isSafeArmPos(getArmAngleRot());
+    }
+
     /** COMMAND FACTORIES! all intake, outtake, and carry commands */
     public Command intakeBall() {
         return holdArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE).named("Superstructure.Arm.IntakeBall");
@@ -148,6 +157,10 @@ public class ArmMechanism implements Mechanism {
 
     public Command carryBall() {
         return holdArmAngle(Constants.PresetConstants.ARM_CARRY_ANGLE).named("Superstructure.Arm.Carry");
+    }
+
+    public Command holdSafeAngle() {
+        return holdArmAngle(Constants.PresetConstants.ARM_SAFE_MIN_ANGLE).named("Superstructure.Arm.SafeAngle");
     }
 
     public void periodic() {}
