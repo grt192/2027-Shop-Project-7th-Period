@@ -1,16 +1,23 @@
 package frc.robot.mechanisms.drive;
 
+import frc.robot.constants.AutonConstants;
+import frc.robot.constants.Constants.FieldConstants;
 import frc.robot.constants.DriveConstants;
 import frc.robot.mechanisms.vision.TimestampedVisionUpdate;
 import frc.utils.ComponentStatus.BrakeMode;
+
 import java.util.function.Consumer;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
+
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
@@ -21,8 +28,21 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.util.Units;
 import org.wpilib.system.Timer;
+
+import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.GoalEndState;
+import com.pathplanner.lib.path.IdealStartingState;
+import com.pathplanner.lib.path.PathConstraints;
+import com.pathplanner.lib.path.PathPlannerPath;
+import com.pathplanner.lib.path.Waypoint;
+import com.pathplanner.lib.util.FlippingUtil;
+import com.pathplanner.lib.config.PIDConstants;
 
 public class Drive implements Mechanism {
     private final GyroIO gyroIO;
@@ -34,7 +54,8 @@ public class Drive implements Mechanism {
 
     private SwerveModulePosition[] lastModulePositions = new SwerveModulePosition[4];
     private Rotation2d rawGyroRotation = Rotation2d.ZERO;
-    private Consumer<Pose2d> poseResetListener = pose -> {};
+    private Consumer<Pose2d> poseResetListener = pose -> {
+    };
     private Rotation2d driverHeadingOffset = Rotation2d.ZERO;
     private Optional<Alliance> appliedAlliance = Optional.empty();
 
@@ -51,6 +72,10 @@ public class Drive implements Mechanism {
         poseEstimator = new SwerveDrivePoseEstimator(kinematics, rawGyroRotation, lastModulePositions, Pose2d.ZERO);
 
         Scheduler.getDefault().addPeriodic(this::periodic);
+
+        if (!robotConfig.hasValidConfig()) {
+            DriverStationErrors.reportError("PathPlanner config doesn't match the code, check the alerts: ", false);
+        }
     }
 
     private void periodic() {
@@ -233,5 +258,170 @@ public class Drive implements Mechanism {
 
     public SwerveDriveKinematics getKinematics() {
         return kinematics;
+    }
+
+    /** set the default path constraints */
+    private static final PathConstraints defaultConstraints = new PathConstraints(
+        AutonConstants.MAX_LINEAR_VELOCITY_MPS,
+        AutonConstants.MAX_LINEAR_ACCELERATION_MPS,
+        AutonConstants.MAX_ANGULAR_VELOCITY_RPS * 2.0 * Math.PI,
+        AutonConstants.MAX_ANGULAR_ACCELERATION_RPS * 2.0 * Math.PI);
+
+    private static final RobotConfig robotConfig = new RobotConfig(
+        AutonConstants.ROBOT_MASS_KG,
+        AutonConstants.ROBOT_MOI,
+        new ModuleConfig(
+            DriveConstants.WHEEL_RADIUS_METERS,
+            DriveConstants.MAX_LINEAR_SPEED_MPS,
+            AutonConstants.WHEEL_COF,
+            DCMotor.getKrakenX60Foc(1),
+            DriveConstants.Drive.GEAR_REDUCTION,
+            DriveConstants.Drive.SUPPLY_CURRENT_LIMIT_AMPS,
+            1),
+        DriveConstants.MODULE_TRANSLATIONS);
+
+
+    /** PID controller used to track PathPlanner-generated trajectories. */
+    private static final PPHolonomicDriveController controller =
+        new PPHolonomicDriveController(
+            new PIDConstants(AutonConstants.TRANSLATION_KP, 0.0, 0.0),
+            new PIDConstants(AutonConstants.ROTATION_KP, 0.0, 0.0));
+
+    /**
+     * all flipping/alliance stuff happens here
+     */
+
+    static {
+        FlippingUtil.fieldSizeX = Units.inchesToMeters(FieldConstants.FIELD_LENGTH_IN);
+        FlippingUtil.fieldSizeY = Units.inchesToMeters(FieldConstants.FIELD_WIDTH_IN);
+    }
+
+    public static boolean isRedAlliance() {
+        return MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED;
+    }
+
+    /** default blue, if red then automatically flip the pose w relation to field */
+    public static Pose2d flipForAlliance(Pose2d bluePose) {
+        return isRedAlliance() ? FlippingUtil.flipFieldPose(bluePose) : bluePose;
+    }
+
+    /**
+     * 2a.) get basic followPath command
+     * 2b.) get path file from PathPlanner and make an overload that follows a path by name
+     * 2c.) alliance flipping
+     * 2d.) drive to pose (go from current location to another part of field)
+     */
+
+    public Command followPath(Supplier<PathPlannerPath> pathSupplier, String name) {
+        return run(
+            coroutine -> {
+                PathPlannerPath path = pathSupplier.get();
+                /** in case there's no path available, just stop */
+                if (path == null) {
+                    stop();
+                    return;
+                }
+
+                /** generate the trajectory */
+                var generatedTrajectory = path.generateTrajectory(getChassisVelocities(), getRotation(), robotConfig);
+                controller.reset(getPose(), getChassisVelocities());
+
+                /** get starting and total duration epxected */
+                double startTime = Timer.getTimestamp();
+                double totalDuration = generatedTrajectory.getTotalTimeSeconds();
+
+                /** while its still going, keep track of time elapsed and find the goal state */
+                while (Timer.getTimestamp() - startTime < totalDuration) {
+                    double elapsed = Timer.getTimestamp() - startTime;
+                    var targetState = generatedTrajectory.sample(elapsed);
+                    /**
+                     * check, constantly recalcualate swerve as needed
+                     * yield so that other commands can run, but this will keep running until the path is completed
+                     */
+                    ChassisVelocities speeds =
+                        controller.calculateRobotRelativeSpeeds(getPose(), targetState);
+                    runVelocity(speeds);
+                    coroutine.yield();
+                }
+
+                stop();
+            })
+            .whenCanceled(this::stop)
+            .named(name);
+    }
+
+    /** overload, takes in path name and makes the robot follow path */
+    public Command followPath(String pathName) {
+        var path = loadPath(pathName);
+        return followPath(() -> path, "Path." + pathName);
+    }
+
+    /**
+     * loading path from generated ones
+     * flip flip if red alliance
+     */
+    public static PathPlannerPath loadPath(String pathName) {
+        try {
+            PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+            if (isRedAlliance()) {
+                path = path.flipPath();
+            }
+            path.preventFlipping = true;
+            return path;
+        } catch (Exception e) {
+            DriverStationErrors.reportError(
+                "Failed to load path " + pathName + ": " + e.getMessage(), false);
+            return null;
+        }
+    }
+
+
+    public void resetToPathStart(String pathName) {
+        PathPlannerPath path = loadPath(pathName);
+
+        if (path == null) {
+            return;
+        }
+
+        path.getStartingHolonomicPose().ifPresent(this::setPose);
+    }
+
+    public Command driveToPose(Supplier<Pose2d> blueAllianceTarget, String name) {
+
+        return run(coroutine -> {
+            /** get current and endin positions for path */
+            Pose2d start = getPose();
+            Pose2d target = flipForAlliance(blueAllianceTarget.get());
+
+            /** already within tolerance then skip driving */
+            if (start.getTranslation().getDistance(target.getTranslation()) < AutonConstants.POSE_TOLERANCE_IN * 0.0254) {
+                stop();
+                return;
+            }
+
+            /** calculate the vector that needs to be traveled to get to target from current/initial point */
+            double dx = target.getX() - start.getX();
+            double dy = target.getY() - start.getY();
+            Rotation2d travelAngle = new Rotation2d(dx, dy);
+
+            /** the two waypoints (end, current) in the pathplanner fror path */
+            List<Waypoint> waypoints =
+                PathPlannerPath.waypointsFromPoses(
+                    new Pose2d(start.getTranslation(), travelAngle),
+                    new Pose2d(target.getTranslation(), travelAngle));
+
+            /** ayy we creating a path from these points */
+            PathPlannerPath straightPath =
+                new PathPlannerPath(
+                    waypoints,
+                    defaultConstraints,
+                    /** create */
+                    new IdealStartingState(0.0, start.getRotation()),
+                    new GoalEndState(0.0, target.getRotation()));
+            straightPath.preventFlipping = true;
+            coroutine.await(followPath(() -> straightPath, name + ".FollowPath"));
+        })
+            .whenCanceled(this::stop)
+            .named(name);
     }
 }

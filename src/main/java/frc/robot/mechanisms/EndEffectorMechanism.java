@@ -12,14 +12,15 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 
-public class EndEffectorMechanism implements Mechanism{
+public class EndEffectorMechanism implements Mechanism {
 
-    private final TalonFX mEndEffector = new TalonFX(Constants.EndEffectorConstants.K_END_EFFECTOR,new CANBus());
+    private final TalonFX mEndEffector = new TalonFX(Constants.EndEffectorConstants.K_END_EFFECTOR, new CANBus());
     private final VoltageOut mVoltage = new VoltageOut(0);
 
-     public EndEffectorMechanism() {
-        /** configure motors*/
+    public EndEffectorMechanism() {
+        /** configure motors */
         TalonFXConfiguration EndEffectorConfiguration = new TalonFXConfiguration();
+        EndEffectorConfiguration.MotorOutput.Inverted = Constants.EndEffectorConstants.INVERTED_VALUE;
 
         /** apply configuation, set the brake (EF stops) as neutral (0V behavior) */
         EndEffectorConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
@@ -31,20 +32,20 @@ public class EndEffectorMechanism implements Mechanism{
     public void stopEndEffector() {
         mEndEffector.stopMotor();
     }
- 
+
     public double getEndEffectorSpeed() {
-      return mEndEffector.getVelocity().getValueAsDouble();
+        return mEndEffector.getVelocity().getValueAsDouble();
     }
 
     public TalonFX returnEndEffector() {
-      return mEndEffector;
+        return mEndEffector;
     }
 
-    public void setEndEffectorVoltage (double targetVolts) {
+    public void setEndEffectorVoltage(double targetVolts) {
         double clampedVolts = Math.max(-Constants.EndEffectorConstants.MAX_VOLTAGE, Math.min(Constants.EndEffectorConstants.MAX_VOLTAGE, targetVolts));
         mEndEffector.setControl(mVoltage.withOutput(clampedVolts));
     }
-  
+
     /** sets negative velocity for outtake, so that motor reverse direction and spins outwards */
     /** CHECK IF NEED TO SWITCH */
 
@@ -56,7 +57,7 @@ public class EndEffectorMechanism implements Mechanism{
         setEndEffectorVoltage(-Math.abs(Constants.PresetConstants.END_EFFECTOR_OUTTAKE_VOLTAGE));
     }
 
-    /**  intake, outtake commands */
+    /** intake, outtake commands */
     public Command intakeBall() {
         return runRepeatedly(this::setIntakeVelocity).whenExited(this::stopEndEffector).named("Superstructure.EndEffector.IntakeBall");
     }
@@ -69,4 +70,4 @@ public class EndEffectorMechanism implements Mechanism{
         return runRepeatedly(this::stopEndEffector).named("Superstructure.EndEffector.CarryBall");
     }
 }
-    
+
