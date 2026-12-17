@@ -14,10 +14,11 @@ import org.wpilib.command3.Mechanism;
 
 public class EndEffectorMechanism implements Mechanism {
 
-    private final TalonFX mEndEffector = new TalonFX(Constants.EndEffectorConstants.K_END_EFFECTOR, new CANBus());
+    private final TalonFX mEndEffector;
     private final VoltageOut mVoltage = new VoltageOut(0);
 
-    public EndEffectorMechanism() {
+    public EndEffectorMechanism(CANBus canBus) {
+        mEndEffector = new TalonFX(Constants.EndEffectorConstants.K_END_EFFECTOR, canBus);
         /** configure motors */
         TalonFXConfiguration EndEffectorConfiguration = new TalonFXConfiguration();
         EndEffectorConfiguration.MotorOutput.Inverted = Constants.EndEffectorConstants.INVERTED_VALUE;

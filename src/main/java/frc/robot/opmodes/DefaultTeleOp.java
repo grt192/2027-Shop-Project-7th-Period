@@ -13,13 +13,13 @@ public class DefaultTeleOp implements OpMode {
             () -> -robot.driverController.getLeftX(),
             () -> -robot.driverController.getRightX()));
 
-        robot.driverController.leftPaddle2().whileTrue(robot.superstructure.outtakeLower());
+        robot.driverController.rightBumper().whileTrue(robot.superstructure.outtakeLower());
         robot.driverController.rightTrigger().whileTrue(robot.superstructure.outtakeUpper());
         robot.driverController.leftTrigger().whileTrue(robot.superstructure.intake());
 
         /** in case we need to start spinning the wheels while carrying? maybe remove */
-        robot.driverController.rightBumper().whileTrue(robot.superstructure.activeCarry());
-        robot.driverController.leftBumper().whileTrue(robot.superstructure.carry());
+        // robot.driverController.rightBumper().whileTrue(robot.superstructure.activeCarry());
+        // robot.driverController.leftBumper().whileTrue(robot.superstructure.carry());
 
         /** robot.driverController.menu().onTrue(robot.drive.resetDriverHeadingCommand()); */
     }

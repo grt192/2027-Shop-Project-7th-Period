@@ -15,7 +15,7 @@ public final class Constants {
 
         public static final int K_SHOULDER = 14;
         public static final int CANCODER_ID = 15;
-        public static final double ANGLE_TOLERANCE_ROT = 0.001;
+        public static final double ANGLE_TOLERANCE_ROT = 0.01;
 
         public static final double KP = 100;
         public static final double KI = 0;
@@ -40,7 +40,7 @@ public final class Constants {
         public static final int K_ARM = 16;
         public static final int CANCODER_ID = 17;
 
-        public static final double ANGLE_TOLERANCE_ROT = 0.001;
+        public static final double ANGLE_TOLERANCE_ROT = 0.01;
 
         public static final double KP = 40;
         public static final double KI = 0;
@@ -77,20 +77,20 @@ public final class Constants {
         public static final double END_EFFECTOR_INTAKE_VOLTAGE = 12;
 
         /** carrying ball */
-        public static final double SHOULDER_CARRY_ANGLE = -0.091;
-        public static final double ARM_CARRY_ANGLE = 0.281;
+        public static final double SHOULDER_CARRY_ANGLE = -0.090;
+        public static final double ARM_CARRY_ANGLE = 0.288;
 
         /** intaking ball */
-        public static final double SHOULDER_INTAKE_ANGLE = 0.317;
-        public static final double ARM_INTAKE_ANGLE = 0.060;
+        public static final double SHOULDER_INTAKE_ANGLE = 0.0678;
+        public static final double ARM_INTAKE_ANGLE = -0.053;
 
         /** outtaking low shelf */
-        public static final double SHOULDER_LOW_OUTTAKE_ANGLE = -0.018;
-        public static final double ARM_LOW_OUTTAKE_ANGLE = -0.168;
+        public static final double SHOULDER_LOW_OUTTAKE_ANGLE = 0.0539;
+        public static final double ARM_LOW_OUTTAKE_ANGLE = -0.234;
 
         /** outtaking high shelf */
-        public static final double SHOULDER_HIGH_OUTTAKE_ANGLE = 0.167;
-        public static final double ARM_HIGH_OUTTAKE_ANGLE = -0.106;
+        public static final double SHOULDER_HIGH_OUTTAKE_ANGLE = 0.165;
+        public static final double ARM_HIGH_OUTTAKE_ANGLE = -0.129;
 
         /** ground intake */
         public static final double SHOULDER_GROUND_INTAKE_ANGLE = 1;

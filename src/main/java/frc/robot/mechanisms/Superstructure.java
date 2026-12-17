@@ -2,12 +2,16 @@ package frc.robot.mechanisms;
 
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.NeedsNameBuilderStage;
+import org.wpilib.hardware.bus.CANPort;
+import com.ctre.phoenix6.CANBus;
 import org.wpilib.command3.Command;
 
 public class Superstructure implements Mechanism {
-    private final ShoulderMechanism shoulder = new ShoulderMechanism();
-    private final ArmMechanism arm = new ArmMechanism();
-    private final EndEffectorMechanism endEffector = new EndEffectorMechanism();
+
+    public final CANBus canBus = new CANBus(CANPort.CAN_S1);
+    private final ShoulderMechanism shoulder = new ShoulderMechanism(canBus);
+    private final ArmMechanism arm = new ArmMechanism(canBus);
+    private final EndEffectorMechanism endEffector = new EndEffectorMechanism(canBus);
 
     /**
      * move to the intake position and spin the end effector in, until interrupted

@@ -4,23 +4,18 @@
 
 package frc.robot;
 
-import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.SignalLogger;
 
 import frc.robot.constants.Constants;
-import frc.robot.constants.DriveConstants;
 import frc.robot.constants.RobotConstants;
 import frc.robot.constants.VisionConstants;
 import frc.robot.mechanisms.Superstructure;
 import frc.robot.mechanisms.drive.Drive;
 import frc.robot.mechanisms.drive.GyroIO;
-import frc.robot.mechanisms.drive.GyroIOPigeon2;
 import frc.robot.mechanisms.drive.ModuleIO;
-import frc.robot.mechanisms.drive.ModuleIOTalonFX;
 import frc.robot.mechanisms.vision.Vision;
 import frc.robot.mechanisms.vision.VisionCamera;
 import frc.robot.mechanisms.vision.VisionIO;
-import frc.robot.mechanisms.vision.VisionIOPhoton;
 import frc.utils.LoggedTracer;
 import frc.utils.PhoenixUtil;
 import org.littletonrobotics.junction.LogFileUtil;
@@ -33,10 +28,8 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter.AdvantageScopeOpenBeha
 import org.wpilib.command3.Scheduler;
 import org.wpilib.system.Timer;
 import org.wpilib.command3.button.CommandGamepad;
-import org.wpilib.hardware.bus.CANPort;
 
 public class Robot extends LoggedOpModeRobot {
-    public final CANBus canBus = new CANBus(CANPort.CAN_S1);
     public final CommandGamepad driverController = new CommandGamepad(Constants.OperatorConstants.K_DRIVER_CONTROLLER_PORT);
 
     public final Superstructure superstructure;
@@ -83,15 +76,12 @@ public class Robot extends LoggedOpModeRobot {
         switch (RobotConstants.CURRENT_MODE) {
             case REAL -> {
                 drive = new Drive(
-                    new GyroIOPigeon2(),
-                    new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[0]),
-                    new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[1]),
-                    new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[2]),
-                    new ModuleIOTalonFX(DriveConstants.MODULE_CONFIGS[3]));
-                vision = createVision(
-                    new VisionIOPhoton(VisionConstants.CAMERA_CONFIG_1),
-                    new VisionIOPhoton(VisionConstants.CAMERA_CONFIG_2),
-                    new VisionIOPhoton(VisionConstants.CAMERA_CONFIG_3));
+                    new GyroIO() {},
+                    new ModuleIO() {},
+                    new ModuleIO() {},
+                    new ModuleIO() {},
+                    new ModuleIO() {});
+                vision = createVision(new VisionIO() {}, new VisionIO() {}, new VisionIO() {});
             }
             default -> {
                 drive = new Drive(

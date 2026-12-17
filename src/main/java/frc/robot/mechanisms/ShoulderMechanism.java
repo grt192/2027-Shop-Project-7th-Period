@@ -23,8 +23,8 @@ import org.wpilib.util.Alert;
 import org.wpilib.command3.NeedsNameBuilderStage;
 
 public class ShoulderMechanism implements Mechanism {
-    private final TalonFX mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER, new CANBus());
-    private final CANcoder mShoulderEncoder = new CANcoder(Constants.ShoulderPivotConstants.CANCODER_ID, new CANBus());
+    private final TalonFX mShoulderPivot;
+    private final CANcoder mShoulderEncoder;
 
     private final PositionVoltage mRequest = new PositionVoltage(0).withSlot(0);
 
@@ -35,8 +35,10 @@ public class ShoulderMechanism implements Mechanism {
     private final Alert cancoderConfigRefreshAlert = new Alert("shoulder-cancoder-refresh",
         "failed to refresh shoulder CANcoder config", Alert.Level.HIGH);
 
-    public ShoulderMechanism() {
+    public ShoulderMechanism(CANBus canBus) {
 
+        mShoulderPivot = new TalonFX(Constants.ShoulderPivotConstants.K_SHOULDER, canBus);
+        mShoulderEncoder = new CANcoder(Constants.ShoulderPivotConstants.CANCODER_ID, canBus);
         TalonFXConfiguration ShoulderConfiguration = new TalonFXConfiguration();
 
         ShoulderConfiguration.MotorOutput.Inverted = Constants.ShoulderPivotConstants.INVERTED_VALUE;

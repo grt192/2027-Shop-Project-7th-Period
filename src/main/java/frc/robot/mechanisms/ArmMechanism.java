@@ -20,8 +20,8 @@ import org.wpilib.command3.NeedsNameBuilderStage;
 import org.wpilib.util.Alert;
 
 public class ArmMechanism implements Mechanism {
-    private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM, new CANBus());
-    private final CANcoder mArmEncoder = new CANcoder(Constants.ArmPivotConstants.CANCODER_ID, new CANBus());
+    private final TalonFX mArmPivot;
+    private final CANcoder mArmEncoder;
 
     private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
 
@@ -32,7 +32,9 @@ public class ArmMechanism implements Mechanism {
         "failed to refresh arm CANcoder config", Alert.Level.HIGH);
 
 
-    public ArmMechanism() {
+    public ArmMechanism(CANBus canBus) {
+        mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM, canBus);
+        mArmEncoder = new CANcoder(Constants.ArmPivotConstants.CANCODER_ID, canBus);
 
         TalonFXConfiguration ArmConfiguration = new TalonFXConfiguration();
         ArmConfiguration.Feedback.SensorToMechanismRatio = Constants.ArmPivotConstants.GEAR_RATIO;
@@ -81,7 +83,7 @@ public class ArmMechanism implements Mechanism {
             double midRot = (Constants.ArmPivotConstants.MAX_ANGLE + Constants.ArmPivotConstants.MIN_ANGLE) / 2.0;
             double discontinuityRot = ((midRot + 0.5) % 1.0 + 1.0) % 1.0;
 
-            encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
+            encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
             encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = discontinuityRot;
 
             mArmEncoder.getConfigurator().apply(encoderConfig);
