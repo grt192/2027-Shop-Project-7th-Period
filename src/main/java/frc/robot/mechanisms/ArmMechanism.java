@@ -12,6 +12,7 @@ import frc.robot.constants.Constants;
 
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.GravityTypeValue;
+import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.controls.PositionVoltage;
 
 import org.wpilib.command3.Command;
@@ -31,12 +32,15 @@ public class ArmMechanism implements Mechanism {
     private final Alert cancoderConfigRefreshAlert = new Alert("arm-cancoder-refresh",
         "failed to refresh arm CANcoder config", Alert.Level.HIGH);
 
+    public static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
+
     public ArmMechanism() {
 
         TalonFXConfiguration ArmConfiguration = new TalonFXConfiguration();
         ArmConfiguration.Feedback.SensorToMechanismRatio = Constants.ArmPivotConstants.GEAR_RATIO;
         /** the pivot needs brake -> when stopped, will stay in place rather than fall down */
         ArmConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        ArmConfiguration.MotorOutput.Inverted = INVERTED_VALUE;
 
         /** tuned PID constants */
 
@@ -79,7 +83,7 @@ public class ArmMechanism implements Mechanism {
             double midRot = (Constants.ArmPivotConstants.MAX_ANGLE + Constants.ArmPivotConstants.MIN_ANGLE) / 2.0;
             double discontinuityRot = ((midRot + 0.5) % 1.0 + 1.0) % 1.0;
 
-            encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
+            encoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
             encoderConfig.MagnetSensor.AbsoluteSensorDiscontinuityPoint = discontinuityRot;
 
             mArmEncoder.getConfigurator().apply(encoderConfig);

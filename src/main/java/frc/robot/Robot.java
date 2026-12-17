@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.SignalLogger;
 
 import frc.robot.constants.Constants;
@@ -32,9 +33,11 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter.AdvantageScopeOpenBeha
 import org.wpilib.command3.Scheduler;
 import org.wpilib.system.Timer;
 import org.wpilib.command3.button.CommandGamepad;
+import org.wpilib.hardware.bus.CANPort;
 
 public class Robot extends LoggedOpModeRobot {
-    public final CommandGamepad driverController = new CommandGamepad(Constants.OperatorConstants.K_DRIVER_CONTROLLER_PORT); // or your port constant
+    public final CANBus canBus = new CANBus(CANPort.CAN_S1);
+    public final CommandGamepad driverController = new CommandGamepad(Constants.OperatorConstants.K_DRIVER_CONTROLLER_PORT);
 
     public final Superstructure superstructure;
     public final Drive drive;

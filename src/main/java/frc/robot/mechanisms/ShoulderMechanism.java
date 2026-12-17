@@ -9,6 +9,7 @@ import com.ctre.phoenix6.signals.SensorDirectionValue;
 import frc.robot.constants.Constants;
 
 import com.ctre.phoenix6.signals.GravityTypeValue;
+import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.controls.PositionVoltage;
 
 import org.wpilib.command3.Command;
@@ -28,16 +29,19 @@ public class ShoulderMechanism implements Mechanism {
 
     private final PositionVoltage mRequest = new PositionVoltage(0).withSlot(0);
 
+    public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
+
     private double targetPositionRot = 0.0;
     private final double targetTolerance = Constants.ShoulderPivotConstants.ANGLE_TOLERANCE_ROT;
 
     private final Alert cancoderConfigRefreshAlert = new Alert("shoulder-cancoder-refresh",
         "failed to refresh shoulder CANcoder config", Alert.Level.HIGH);
 
-    public ShoulderMechanism() {
+    public ShoulderMechanism(CANBus canBus) {
 
         TalonFXConfiguration ShoulderConfiguration = new TalonFXConfiguration();
 
+        ShoulderConfiguration.MotorOutput.Inverted = INVERTED_VALUE;
         /** the pivot needs brake -> when stopped, will stay in place rather than fall down */
         ShoulderConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 

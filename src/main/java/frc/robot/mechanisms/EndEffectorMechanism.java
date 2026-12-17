@@ -3,6 +3,7 @@ package frc.robot.mechanisms;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import frc.robot.constants.Constants;
@@ -16,10 +17,12 @@ public class EndEffectorMechanism implements Mechanism {
 
     private final TalonFX mEndEffector = new TalonFX(Constants.EndEffectorConstants.K_END_EFFECTOR, new CANBus());
     private final VoltageOut mVoltage = new VoltageOut(0);
+    public static final InvertedValue INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
 
     public EndEffectorMechanism() {
         /** configure motors */
         TalonFXConfiguration EndEffectorConfiguration = new TalonFXConfiguration();
+        EndEffectorConfiguration.MotorOutput.Inverted = INVERTED_VALUE;
 
         /** apply configuation, set the brake (EF stops) as neutral (0V behavior) */
         EndEffectorConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;

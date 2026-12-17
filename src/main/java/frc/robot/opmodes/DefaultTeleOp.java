@@ -13,7 +13,7 @@ public class DefaultTeleOp implements OpMode {
             () -> -robot.driverController.getLeftX(),
             () -> -robot.driverController.getRightX()));
 
-        robot.driverController.a().whileTrue(robot.superstructure.outtakeLower());
+        robot.driverController.leftPaddle2().whileTrue(robot.superstructure.outtakeLower());
         robot.driverController.rightTrigger().whileTrue(robot.superstructure.outtakeUpper());
         robot.driverController.leftTrigger().whileTrue(robot.superstructure.intake());
 
